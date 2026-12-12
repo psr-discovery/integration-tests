@@ -38,7 +38,7 @@ The runner (`bin/integrate`, `src/`) has no dependencies and no Composer autoloa
 
 The check process is `runtime/check.php`, started with the application's directory. It loads the application's `vendor/autoload.php`, so everything in `runtime/` and `apps/` runs inside the application and can only rely on what that application installed, plus `src/Suite.php`, which it requires for the constants. It reads `check-input.json`, writes `check-output.json`, and the runner compares that output with the cell's expectations in `Result::failures()`. A check process that exits non-zero or writes no output fails the cell at the `check` stage.
 
-What the check process does, in order: registers a handler that records deprecations and warnings raised from files of the suite, swallows other deprecations and leaves other warnings to PHP; verifies overridden packages are installed at `Suite::OVERRIDE_VERSION` and from the directory the runner was given; runs the cell's `bootstrap`; calls the ten `Discover` methods and their plural forms; builds every listed candidate that `candidates()` of the registry can build and runs `Exercises` on it; runs the cell's `app`.
+What the check process does, in order: registers a handler that records deprecations and warnings raised from files of the suite, swallows other deprecations and leaves other warnings to PHP; verifies overridden packages are installed at `Suite::OVERRIDE_VERSION` and from the directory the runner was given; runs the cell's `bootstrap`; calls the eleven `Discover` methods and their plural forms; builds every listed candidate that `candidates()` of the registry can build and runs `Exercises` on it; runs the cell's `app`.
 
 Things that follow from this design:
 
@@ -61,7 +61,7 @@ The README documents the scenario format. What is not obvious from the files:
     - `auth0-laravel-11` and `auth0-laravel-12` stop at 8.5: on 8.6 those Laravel versions throw on a deprecation in their session handlers as soon as the Auth0 guard opens the session. `laravel-11` and `laravel-12` themselves do not boot the framework and pass there.
 - `laravel` 7 to 10 require Guzzle because the application skeleton did; the framework alone brings no PSR-18 client. From 11 on the framework requires it.
 - `slim-3` expects nothing to be discovered. It ships no PSR-17 factories the registries know, and that is its state, not a gap in the scenario.
-- `neos-flow-7` expects the five factories of `neos/http-factories`, one class per method. Flow 7 installs `guzzlehttp/psr7` 1, which has no PSR-17 factory, so the last candidate of the registries is the only match. Flow 8 and 9 install the same package next to `guzzlehttp/psr7` 2 and get Guzzle's factory, which ranks first.
+- `neos-flow-7` expects the five factories of `neos/http-factories` that can be built without arguments, one class per method, and no server request factory, which that package is only listed for. Flow 7 installs `guzzlehttp/psr7` 1, which has no PSR-17 factory, so the last candidate of the registries is the only match. Flow 8 and 9 install the same package next to `guzzlehttp/psr7` 2 and get Guzzle's factory, which ranks first.
 - `spiral` requires `spiral/nyholm-bridge` because `spiral/framework` does not resolve without a PSR-17 implementation.
 - `silverstripe` has a bootstrap that pushes an empty config manifest; the Injector throws on any lookup without one.
 - `wordpress-6` starts at WordPress 6.2, the first release that bundles Requests 2, which the adapter needs.
@@ -71,7 +71,7 @@ The README documents the scenario format. What is not obvious from the files:
 - `mocks` pins Guzzle 7: the psr-mock packages require `psr/http-message` `^1.0`, which the `guzzlehttp/psr7` 3 of Guzzle 8 excludes. It skips the use check of the mock client, which answers from a queue and sends nothing. It is the only place a mock builder runs; the registries cannot install these packages for their own tests.
 - `symfony-http-client` must not gain `nyholm/psr7` or `php-http/discovery`. With either installed Symfony's client finds factories by itself, and the cell stops showing that the builder passed it the discovered ones.
 - `auth0-php-8` runs the SDK on `symfony/http-client` with `nyholm/psr7`, and `auth0-php-9` on Guzzle 7 or 8, whichever resolves. The `auth0-laravel` cells keep SDK 8 on Guzzle.
-- `guzzle6` takes its factories from `http-interop/http-factory-guzzle`, and is the only cell that builds those five classes.
+- `guzzle6` takes its factories from `http-interop/http-factory-guzzle`, and is the only cell that builds those six classes.
 - `typo3` 12 and later do not list `typo3/cms-core` as a request factory: the registry limits that candidate to version 11, whose constructor takes no arguments.
 
 When adding a scenario: write `require`, run it with `--record` on the lowest and the highest PHP, read what it prints, and paste it. A framework that needs code before discovery works gets a `bootstrap` file in `apps/`; one that consumes the suite itself (Tempest, the Auth0 SDK) gets an `app` file that proves the framework ended up with the discovered object and can send a request with it.

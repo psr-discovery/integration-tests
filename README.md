@@ -43,7 +43,7 @@ For each scenario the runner writes a `composer.json` that requires the framewor
 
 1. calls every `Discover` method and compares the class of what it returns with the one the scenario expects, including the methods expected to return `null`;
 2. compares the packages each plural method (`Discover::httpClients()` and the others) lists with the ones the scenario expects to be there;
-3. builds every installed implementation the registries can build, not only the first one, checks it against its PSR interface and uses it: a cache keeps an item, a container reports a missing entry, a dispatcher returns its event, each factory creates its object, a logger takes a record, and an HTTP client posts a request to a local server that echoes it back;
+3. builds every installed implementation the registries can build, not only the first one, checks it against its PSR interface and uses it: a cache keeps an item, a container reports a missing entry, a dispatcher returns its event, each of the six factories creates its object, a logger takes a record, and an HTTP client posts a request to a local server that echoes it back;
 4. runs the scenario's own application code, where it has some;
 5. fails if a file of the suite raised a deprecation or a warning.
 
@@ -114,8 +114,8 @@ return [
 | `versions`    | Versions of the scenario, each an array of these same keys. `require`, `replace`, `expect`, `listed` and `skip` are merged into the scenario's entry by entry; any other key replaces it. Version `12` of `laravel` runs as `laravel-12`. |
 | `php`         | `[lowest, highest]`, or `[lowest, null]` while no PHP version is too new. The default is `['8.2', null]`.                                                                                                                             |
 | `suite`       | `'all'`, the default, requires `psr-discovery/all`. A list such as `['http-client', 'http-factory']` requires nothing: it names the registries the framework brings itself, and the methods of the others are expected to throw.     |
-| `expect`      | The class each `Discover` method returns. A method left out, or set to `null`, is expected to return `null`. `httpFactories` stands for the five PSR-17 methods.                                                                      |
-| `listed`      | The packages each plural method has to list. It may list more. `httpFactories` stands for the five PSR-17 methods.                                                                                                                   |
+| `expect`      | The class each `Discover` method returns. A method left out, or set to `null`, is expected to return `null`. `httpFactories` stands for the six PSR-17 methods.                                                                      |
+| `listed`      | The packages each plural method has to list. It may list more. `httpFactories` stands for the six PSR-17 methods.                                                                                                                   |
 | `skip`        | Package and reason, for an implementation that can be built but not used the way the checks use it.                                                                                                                                  |
 | `replace`     | Composer `replace` entries for the application.                                                                                                                                                                                      |
 | `composer`    | Extra options for `composer update`.                                                                                                                                                                                                 |
