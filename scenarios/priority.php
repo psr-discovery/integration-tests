@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'description' => 'Several implementations of every interface at once, to hold the order they are tried in.',
+    'description' => 'Several implementations of every interface at once, to hold which of them wins.',
     'require' => [
         'guzzlehttp/guzzle' => '^7.0',
         'symfony/http-client' => '*',

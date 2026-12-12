@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'description' => 'Laravel installed the way a deployment does, without development packages and with an authoritative class map.',
+    'description' => 'Laravel installed with the flags of a deployment. What it holds is discovery under an authoritative class map.',
     'require' => ['laravel/framework' => '^12.0'],
     'composer' => ['--no-dev', '--classmap-authoritative'],
     'expect' => [

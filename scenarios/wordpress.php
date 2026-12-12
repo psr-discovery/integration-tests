@@ -18,7 +18,7 @@ return [
         'httpStreamFactories' => ['art4/requests-psr18-adapter'],
     ],
     'versions' => [
-        '6' => ['require' => ['johnpbloch/wordpress-core' => '^6.0']],
+        '6' => ['require' => ['johnpbloch/wordpress-core' => '^6.2']],
         '7' => ['require' => ['johnpbloch/wordpress-core' => '^7.0']],
     ],
 ];
