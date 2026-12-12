@@ -28,5 +28,9 @@ return [
             'php' => ['8.3', null],
             'require' => ['drupal/core' => '^11.0'],
         ],
+        '12' => [
+            'php' => ['8.5', null],
+            'require' => ['drupal/core' => '^12.0'],
+        ],
     ],
 ];
