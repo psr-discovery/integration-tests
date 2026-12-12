@@ -46,6 +46,15 @@ final class Cli
         }
     }
 
+    private function absolute(string $path): string
+    {
+        if (str_starts_with($path, '/') || 1 === preg_match('/^[A-Za-z]:[\\\\\/]/', $path)) {
+            return $path;
+        }
+
+        return getcwd() . '/' . $path;
+    }
+
     /**
      * @param list<Cell>           $cells
      * @param array<string, mixed> $options
@@ -58,7 +67,7 @@ final class Cli
         $runnable = array_values(array_filter($cells, static fn (Cell $cell): bool => $cell->supports($php)));
         $skipped = array_values(array_filter($cells, static fn (Cell $cell): bool => ! $cell->supports($php)));
         $overrides = $this->overrides($options);
-        $work = (string) ($options['work-dir'] ?? $this->root . '/.work');
+        $work = $this->absolute((string) ($options['work-dir'] ?? $this->root . '/.work'));
         $jobs = max(1, (int) ($options['jobs'] ?? 1));
 
         if (! $quiet && [] !== $overrides) {
