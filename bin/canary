@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+
+set -u
+
+if [ "$#" -ne 2 ]; then
+    echo "Usage: bin/canary <copy of http-client-implementations> <work directory>" >&2
+    exit 2
+fi
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+registry="$1/src/Implementations/Psr18/Clients.php"
+expected='httpClient: expected Http\Adapter\Guzzle6\Client, found nothing'
+
+if ! grep -q "'php-http/guzzle6-adapter'" "$registry"; then
+    echo "$registry does not list php-http/guzzle6-adapter." >&2
+    exit 2
+fi
+
+sed -i.orig "s#'php-http/guzzle6-adapter'#'php-http/guzzle6-adapter-removed'#" "$registry"
+
+output="$(php "$root/bin/integrate" run guzzle6 --override="$1" --work-dir="$2" 2>&1)"
+code=$?
+
+mv "$registry.orig" "$registry"
+echo "$output"
+
+if [ "$code" -ne 1 ]; then
+    echo "The runner exited with $code for a registry that lost a candidate; it has to exit with 1." >&2
+    exit 1
+fi
+
+if ! echo "$output" | grep -qF "$expected"; then
+    echo "The runner did not report: $expected" >&2
+    exit 1
+fi
+
+echo "The runner fails when a candidate is removed."

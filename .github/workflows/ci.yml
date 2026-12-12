@@ -18,6 +18,27 @@ jobs:
     name: "Integration"
     uses: ./.github/workflows/integration.yml
 
+  canary:
+    name: "Canary"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: psr-discovery/http-client-implementations
+          path: override
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          coverage: none
+
+      - run: bin/canary override work
+
   quality:
     name: "Quality (phpcs)"
     runs-on: ubuntu-latest
@@ -56,7 +77,7 @@ jobs:
   required:
     name: "Required"
     if: always()
-    needs: [integration, quality, composer]
+    needs: [integration, canary, quality, composer]
     runs-on: ubuntu-latest
 
     steps:
