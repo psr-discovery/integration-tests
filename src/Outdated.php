@@ -11,6 +11,8 @@ use function is_array;
 final class Outdated
 {
     private const ACCEPTED = [
+        'cache-ranges: cache/array-adapter',
+        'cache-ranges: tedivm/stash',
         'httpRequestFactory(): typo3/cms-core',
     ];
 
