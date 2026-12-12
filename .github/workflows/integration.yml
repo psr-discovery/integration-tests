@@ -39,6 +39,29 @@ permissions:
   contents: read
 
 jobs:
+  schedule:
+    name: "Schedule"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          states="$(gh api repos/psr-discovery/integration-tests/actions/workflows --jq '.workflows[] | select(.path == ".github/workflows/integration.yml" or .path == ".github/workflows/outdated.yml") | .path + " " + .state' || true)"
+
+          if [ -z "$states" ]; then
+            echo "::warning::The state of the scheduled workflows could not be read."
+            exit 0
+          fi
+
+          echo "$states"
+
+          if echo "$states" | grep -qv ' active$'; then
+            echo "::error::A scheduled workflow of psr-discovery/integration-tests is disabled. Enable it with: gh workflow enable <file> -R psr-discovery/integration-tests"
+            exit 1
+          fi
+
   scenarios:
     name: "Scenarios (PHP ${{ matrix.php }})"
     runs-on: ubuntu-latest
