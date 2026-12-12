@@ -37,6 +37,7 @@ final class Cli
             return match ($command) {
                 'help', '--help', '-h' => $this->help(),
                 'list' => $this->list($cells),
+                'outdated' => $this->outdated($options),
                 'run' => $this->execute($cells, $options),
                 default => throw new RuntimeException("Unknown command {$command}."),
             };
@@ -113,9 +114,12 @@ final class Cli
             Usage:
               bin/integrate list [scenario...]
               bin/integrate run [scenario...] [options]
+              bin/integrate outdated [options]
 
             A scenario is a name (laravel), one of its versions (laravel-12) or a pattern (laravel-1*).
             run uses the PHP that started it and leaves out the scenarios that PHP is outside the range of.
+            outdated reports packages whose newest release is outside the ranges of the registries or of the
+            scenario versions. It takes --local, --override and --work-dir.
 
             Options for run:
               --local[=DIR]     Use the checkouts of the suite found in DIR, by default the parent directory.
@@ -147,6 +151,23 @@ final class Cli
         }
 
         return 0;
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function outdated(array $options): int
+    {
+        $work = $this->absolute((string) ($options['work-dir'] ?? $this->root . '/.work'));
+        $audit = (new Outdated($this->root, $work, $this->overrides($options)))->run();
+
+        foreach ($audit['findings'] as $finding) {
+            echo $finding . "\n";
+        }
+
+        printf("%s%d packages checked, %d outside their ranges.\n", [] === $audit['findings'] ? '' : "\n", $audit['checked'], count($audit['findings']));
+
+        return [] === $audit['findings'] ? 0 : 1;
     }
 
     /**

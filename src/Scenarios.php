@@ -19,6 +19,26 @@ final class Scenarios
     private const MERGED = ['expect', 'listed', 'replace', 'require', 'skip'];
 
     /**
+     * @return array<string, array<string, list<string>>>
+     */
+    public static function frameworks(string $root): array
+    {
+        $frameworks = [];
+
+        foreach (glob($root . '/scenarios/*.php') ?: [] as $file) {
+            foreach ((require $file)['versions'] ?? [] as $definition) {
+                $package = array_key_first($definition['require'] ?? []);
+
+                if (null !== $package) {
+                    $frameworks[basename($file, '.php')][$package][] = $definition['require'][$package];
+                }
+            }
+        }
+
+        return $frameworks;
+    }
+
+    /**
      * @return list<Cell>
      */
     public static function load(string $root): array

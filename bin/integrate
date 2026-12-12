@@ -5,7 +5,7 @@ declare(strict_types=1);
 
 use PsrDiscovery\IntegrationTests\Cli;
 
-foreach (['Suite', 'Cell', 'Scenarios', 'Process', 'EchoServer', 'Project', 'Result', 'Runner', 'Report', 'Cli'] as $class) {
+foreach (['Suite', 'Cell', 'Scenarios', 'Process', 'EchoServer', 'Project', 'Result', 'Runner', 'Report', 'Outdated', 'Cli'] as $class) {
     require __DIR__ . '/../src/' . $class . '.php';
 }
 
