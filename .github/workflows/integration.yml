@@ -71,15 +71,6 @@ jobs:
           php-version: ${{ matrix.php }}
           coverage: none
 
-      - id: composer
-        run: echo "cache=$(composer config --global cache-dir)" >> "$GITHUB_OUTPUT"
-
-      - uses: actions/cache@v6
-        with:
-          path: ${{ steps.composer.outputs.cache }}
-          key: integration-composer-${{ matrix.php }}-${{ github.run_id }}
-          restore-keys: integration-composer-${{ matrix.php }}-
-
       - env:
           SCENARIOS: ${{ inputs.scenarios }}
           OVERRIDE: ${{ inputs.repository != '' && '--override=override' || '' }}
