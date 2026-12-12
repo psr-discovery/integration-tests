@@ -35,9 +35,10 @@ final class Cli
             $cells = Scenarios::select(Scenarios::load($this->root), $filters);
 
             return match ($command) {
+                'help', '--help', '-h' => $this->help(),
                 'list' => $this->list($cells),
                 'run' => $this->execute($cells, $options),
-                default => $this->help(),
+                default => throw new RuntimeException("Unknown command {$command}."),
             };
         } catch (RuntimeException $exception) {
             fwrite(STDERR, $exception->getMessage() . "\n");

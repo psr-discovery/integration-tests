@@ -58,21 +58,14 @@ final class Scenarios
             return $cells;
         }
 
-        $selected = array_values(array_filter($cells, static function (Cell $cell) use ($filters): bool {
-            foreach ($filters as $filter) {
-                if ($filter === $cell->id || $filter === $cell->scenario || fnmatch($filter, $cell->id)) {
-                    return true;
-                }
-            }
+        $matches = static fn (Cell $cell, string $filter): bool => $filter === $cell->id || $filter === $cell->scenario || fnmatch($filter, $cell->id);
+        $unmatched = array_values(array_filter($filters, static fn (string $filter): bool => [] === array_filter($cells, static fn (Cell $cell): bool => $matches($cell, $filter))));
 
-            return false;
-        }));
-
-        if ([] === $selected) {
-            throw new RuntimeException('No scenario matches ' . implode(', ', $filters) . '.');
+        if ([] !== $unmatched) {
+            throw new RuntimeException('No scenario matches ' . implode(', ', $unmatched) . '.');
         }
 
-        return $selected;
+        return array_values(array_filter($cells, static fn (Cell $cell): bool => [] !== array_filter($filters, static fn (string $filter): bool => $matches($cell, $filter))));
     }
 
     /**
