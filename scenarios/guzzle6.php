@@ -3,17 +3,21 @@
 declare(strict_types=1);
 
 return [
-    'description' => 'Guzzle 6 behind its PSR-18 adapter.',
+    'description' => 'Guzzle 6 behind its PSR-18 adapter, with the PSR-17 factories http-interop wrote for its PSR-7 classes.',
     'require' => [
         'php-http/guzzle6-adapter' => '^2.0',
-        'nyholm/psr7' => '^1.0',
+        'http-interop/http-factory-guzzle' => '^1.0',
     ],
     'expect' => [
         'httpClient' => 'Http\Adapter\Guzzle6\Client',
-        'httpFactories' => 'Nyholm\Psr7\Factory\Psr17Factory',
+        'httpRequestFactory' => 'Http\Factory\Guzzle\RequestFactory',
+        'httpResponseFactory' => 'Http\Factory\Guzzle\ResponseFactory',
+        'httpStreamFactory' => 'Http\Factory\Guzzle\StreamFactory',
+        'httpUploadedFileFactory' => 'Http\Factory\Guzzle\UploadedFileFactory',
+        'httpUriFactory' => 'Http\Factory\Guzzle\UriFactory',
     ],
     'listed' => [
         'httpClients' => ['php-http/guzzle6-adapter'],
-        'httpFactories' => ['nyholm/psr7'],
+        'httpFactories' => ['http-interop/http-factory-guzzle'],
     ],
 ];
