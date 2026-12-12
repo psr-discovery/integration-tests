@@ -33,6 +33,7 @@ $instances = [];
 $listed = [];
 $sources = [];
 $versions = [];
+$warnings = [];
 
 foreach (Suite::PACKAGES as $package) {
     $path = InstalledVersions::isInstalled($package) ? InstalledVersions::getInstallPath($package) : null;
@@ -43,15 +44,23 @@ foreach (Suite::PACKAGES as $package) {
     }
 }
 
-set_error_handler(static function (int $level, string $message, string $file, int $line) use ($sources, &$deprecations): bool {
+set_error_handler(static function (int $level, string $message, string $file, int $line) use ($sources, &$deprecations, &$warnings): bool {
+    $deprecation = 0 !== ($level & (E_DEPRECATED | E_USER_DEPRECATED));
+
     foreach ($sources as $package => $path) {
         if (str_starts_with($file, $path)) {
-            $deprecations["{$package} " . substr($file, strlen($path)) . ":{$line}: {$message}"] = true;
+            $entry = "{$package} " . substr($file, strlen($path)) . ":{$line}: {$message}";
+
+            if ($deprecation) {
+                $deprecations[$entry] = true;
+            } elseif (0 !== (error_reporting() & $level)) {
+                $warnings[$entry] = true;
+            }
         }
     }
 
-    return true;
-}, E_DEPRECATED | E_USER_DEPRECATED);
+    return $deprecation;
+});
 
 foreach ($input['overrides'] as $package => $directory) {
     if (InstalledVersions::isInstalled($package)) {
@@ -134,6 +143,7 @@ if (null !== $input['app']) {
 }
 
 $checks->that('the suite raises no deprecation', [] === $deprecations, implode("\n", array_keys($deprecations)));
+$checks->that('the suite raises no warning', [] === $warnings, implode("\n", array_keys($warnings)));
 
 foreach ($input['packages'] as $package) {
     if (InstalledVersions::isInstalled($package)) {
