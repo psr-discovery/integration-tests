@@ -5,6 +5,14 @@ on:
     - cron: "17 6 * * 1"
   workflow_dispatch:
     inputs:
+      repository:
+        description: "A repository of the suite to test in place of its released package, as owner/name."
+        required: false
+        default: ""
+      ref:
+        description: "The commit of that repository to test."
+        required: false
+        default: ""
       scenarios:
         description: "Scenarios to run, separated by spaces. Empty runs all of them."
         required: false
@@ -42,10 +50,10 @@ jobs:
         php: ["8.2", "8.3", "8.4", "8.5", "8.6"]
 
     steps:
-      - if: ${{ inputs.repository == '' }}
+      - if: ${{ endsWith(github.repository, '/integration-tests') }}
         uses: actions/checkout@v7
 
-      - if: ${{ inputs.repository != '' }}
+      - if: ${{ ! endsWith(github.repository, '/integration-tests') }}
         uses: actions/checkout@v7
         with:
           repository: psr-discovery/integration-tests
