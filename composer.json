@@ -1,0 +1,36 @@
+{
+    "name": "psr-discovery/integration-tests",
+    "description": "Small applications built on the frameworks and libraries the PSR Discovery suite supports, used to check that discovery works inside them.",
+    "license": "MIT",
+    "type": "project",
+    "keywords": [
+        "psr",
+        "discovery",
+        "integration"
+    ],
+    "authors": [
+        {
+            "name": "Evan Sims",
+            "email": "hello@evansims.com",
+            "homepage": "https://evansims.com/"
+        }
+    ],
+    "homepage": "https://github.com/psr-discovery/integration-tests",
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "friendsofphp/php-cs-fixer": "^3.95"
+    },
+    "config": {
+        "preferred-install": "dist",
+        "process-timeout": 0,
+        "sort-packages": true
+    },
+    "scripts": {
+        "integrate": "@php bin/integrate run --jobs=4",
+        "integrate:local": "@php bin/integrate run --jobs=4 --local",
+        "phpcs": "@php vendor/bin/php-cs-fixer fix --dry-run --diff",
+        "phpcs:fix": "@php vendor/bin/php-cs-fixer fix"
+    }
+}

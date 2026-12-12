@@ -1,0 +1,12 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use PsrDiscovery\IntegrationTests\Cli;
+
+foreach (['Suite', 'Cell', 'Scenarios', 'Process', 'EchoServer', 'Project', 'Result', 'Runner', 'Report', 'Cli'] as $class) {
+    require __DIR__ . '/../src/' . $class . '.php';
+}
+
+exit((new Cli(\dirname(__DIR__)))->run(\array_slice($argv, 1)));

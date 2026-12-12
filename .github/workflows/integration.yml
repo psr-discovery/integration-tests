@@ -1,0 +1,90 @@
+name: "Integration"
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      scenarios:
+        description: "Scenarios to run, separated by spaces. Empty runs all of them."
+        required: false
+        default: ""
+  workflow_call:
+    inputs:
+      repository:
+        description: "A repository of the suite to test in place of its released package, as owner/name."
+        type: string
+        required: false
+        default: ""
+      ref:
+        description: "The commit of that repository to test."
+        type: string
+        required: false
+        default: ""
+      scenarios:
+        description: "Scenarios to run, separated by spaces. Empty runs all of them."
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  scenarios:
+    name: "Scenarios (PHP ${{ matrix.php }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.2", "8.3", "8.4", "8.5", "8.6"]
+
+    steps:
+      - if: ${{ inputs.repository == '' }}
+        uses: actions/checkout@v7
+
+      - if: ${{ inputs.repository != '' }}
+        uses: actions/checkout@v7
+        with:
+          repository: psr-discovery/integration-tests
+
+      - if: ${{ inputs.repository != '' }}
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.repository }}
+          ref: ${{ inputs.ref }}
+          path: override
+          persist-credentials: false
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - id: composer
+        run: echo "cache=$(composer config --global cache-dir)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer.outputs.cache }}
+          key: integration-composer-${{ matrix.php }}-${{ github.run_id }}
+          restore-keys: integration-composer-${{ matrix.php }}-
+
+      - env:
+          SCENARIOS: ${{ inputs.scenarios }}
+          OVERRIDE: ${{ inputs.repository != '' && '--override=override' || '' }}
+        run: |
+          set -f
+          php bin/integrate run $SCENARIOS $OVERRIDE --jobs=4 --work-dir=work --report=report.json
+
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: integration-php-${{ matrix.php }}
+          path: |
+            report.json
+            work/*/composer.json
+            work/*/*.log
+          if-no-files-found: ignore
