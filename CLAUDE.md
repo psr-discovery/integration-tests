@@ -69,7 +69,7 @@ The README documents the scenario format. What is not obvious from the files:
 - `wordpress` replaces `rmccue/requests` so the adapter uses the copy WordPress bundles, and its bootstrap registers that copy's autoloader. WordPress itself is not booted.
 - `tempest` sets `suite` to the two registries Tempest requires, so `psr-discovery/all` is not installed and the other four methods (cache, container, event dispatcher, log) are expected to throw `SupportPackageNotFoundException`.
 - `priority` skips the use check for `cache/void-adapter`, which stores nothing by design.
-- `mocks` pins Guzzle 7: the psr-mock packages require `psr/http-message` `^1.0`, which the `guzzlehttp/psr7` 3 of Guzzle 8 excludes. It skips the use check of the mock client, which answers from a queue and sends nothing. It is the only place a mock builder runs; the registries cannot install these packages for their own tests.
+- `mocks` skips the use check of the mock client, which answers from a queue and sends nothing. It installs Guzzle 7 or 8, whichever resolves: release 1.1 of the psr-mock packages accepts the `psr/http-message` 2 that the `guzzlehttp/psr7` 3 of Guzzle 8 requires.
 - `symfony-http-client` must not gain `nyholm/psr7` or `php-http/discovery`. With either installed Symfony's client finds factories by itself, and the cell stops showing that the builder passed it the discovered ones.
 - `auth0-php-8` runs the SDK on `symfony/http-client` with `nyholm/psr7`, and `auth0-php-9` on Guzzle 7 or 8, whichever resolves. The `auth0-laravel` cells keep SDK 8 on Guzzle.
 - `guzzle6` takes its factories from `http-interop/http-factory-guzzle`, and is the only cell that builds those six classes.

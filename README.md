@@ -72,7 +72,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `auth0-laravel` | Laravel 11, 12, 13 | `auth0/login` in a Laravel application. Boots it and handles a request that uses the Auth0 guard.                  |
 | `guzzle6`       |                    | Guzzle 6 behind `php-http/guzzle6-adapter`, with the factories of `http-interop/http-factory-guzzle`.              |
 | `symfony-http-client` |              | `symfony/http-client` with `guzzlehttp/psr7` as the only PSR-17 library, so the client works only with the factories discovery hands it. |
-| `mocks`         |                    | `psr-mock/http` next to Guzzle 7. The mock client and factories come first wherever they offer an implementation.  |
+| `mocks`         |                    | `psr-mock/http` next to Guzzle. The mock client and factories come first wherever they offer an implementation.    |
 | `priority`      |                    | Several implementations of every interface at once, to hold which of them wins.                                    |
 | `cache-ranges`  | php-cache 1, Stash 0.16, 0.17 | The oldest releases the cache registry accepts: `cache/array-adapter` and `cache/void-adapter` 1, and `tedivm/stash` 0.16 and 0.17. |
 | `optimized`     |                    | Laravel 12 installed with `--no-dev --classmap-authoritative`, to hold discovery under an authoritative class map. |
