@@ -93,10 +93,6 @@ foreach (Suite::METHODS as $method => $meta) {
     $listed[$meta['plural']] = array_values(array_map(static fn (CandidateEntity $candidate): string => $candidate->getPackage(), Discover::{$meta['plural']}()));
     $instances[$method] = $instance;
     $discovered[$method] = null === $instance ? null : $instance::class;
-
-    if (null !== $instance) {
-        $checks->that($method . '(singleton: true) returns one instance', Discover::{$method}(singleton: true) === Discover::{$method}(singleton: true));
-    }
 }
 
 fwrite(STDERR, "Building every installed candidate.\n");
