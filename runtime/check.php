@@ -53,10 +53,11 @@ set_error_handler(static function (int $level, string $message, string $file, in
     return true;
 }, E_DEPRECATED | E_USER_DEPRECATED);
 
-foreach ($input['overrides'] as $package) {
+foreach ($input['overrides'] as $package => $directory) {
     if (InstalledVersions::isInstalled($package)) {
         $version = (string) InstalledVersions::getPrettyVersion($package);
-        $checks->that("{$package} is installed from the checkout", Suite::OVERRIDE_VERSION === $version, "version {$version} is installed");
+        $source = rtrim($sources[$package] ?? $directory, DIRECTORY_SEPARATOR);
+        $checks->that("{$package} is installed from the checkout", Suite::OVERRIDE_VERSION === $version && $directory === $source, "version {$version} is installed from {$source}");
     }
 }
 

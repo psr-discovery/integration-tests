@@ -79,7 +79,7 @@ final class Project
             $manifest['repositories'][] = [
                 'type' => 'path',
                 'url' => $directory,
-                'options' => ['versions' => [$package => Suite::OVERRIDE_VERSION]],
+                'options' => ['checkout' => $directory, 'reference' => 'config', 'symlink' => true, 'versions' => [$package => Suite::OVERRIDE_VERSION]],
             ];
         }
 

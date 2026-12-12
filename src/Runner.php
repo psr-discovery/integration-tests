@@ -47,7 +47,7 @@ final class Runner
         file_put_contents($input, json_encode([
             'app' => $cell->app,
             'bootstrap' => $cell->bootstrap,
-            'overrides' => array_keys($this->overrides),
+            'overrides' => $this->overrides,
             'packages' => array_keys($cell->require),
             'skip' => $cell->skip,
             'url' => $server->url,
