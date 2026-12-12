@@ -56,7 +56,8 @@ The README documents the scenario format. What is not obvious from the files:
     - `tempest-3` runs on 8.5 only: it needs 8.5, and the `nette/php-generator` release it pins excludes 8.6.
     - `auth0-laravel-11` and `auth0-laravel-12` stop at 8.5: on 8.6 those Laravel versions throw on a deprecation in their session handlers as soon as the Auth0 guard opens the session. `laravel-11` and `laravel-12` themselves do not boot the framework and pass there.
 - `laravel` 7 to 10 require Guzzle because the application skeleton did; the framework alone brings no PSR-18 client. From 11 on the framework requires it.
-- `slim-3` and `neos-flow-7` expect nothing to be discovered. Neither ships PSR-17 factories the registries know, and that is their state, not a gap in the scenario.
+- `slim-3` expects nothing to be discovered. It ships no PSR-17 factories the registries know, and that is its state, not a gap in the scenario.
+- `neos-flow-7` expects the five factories of `neos/http-factories`, one class per method. Flow 7 installs `guzzlehttp/psr7` 1, which has no PSR-17 factory, so the last candidate of the registries is the only match. Flow 8 and 9 install the same package next to `guzzlehttp/psr7` 2 and get Guzzle's factory, which ranks first.
 - `spiral` requires `spiral/nyholm-bridge` because `spiral/framework` does not resolve without a PSR-17 implementation.
 - `silverstripe` has a bootstrap that pushes an empty config manifest; the Injector throws on any lookup without one.
 - `wordpress` replaces `rmccue/requests` so the adapter uses the copy WordPress bundles, and its bootstrap registers that copy's autoloader. WordPress itself is not booted.
