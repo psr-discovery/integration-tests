@@ -6,7 +6,7 @@ return [
     'description' => 'The PSR mocks next to Guzzle, as in the test suite of a library. The mocks come first wherever they offer an implementation.',
     'require' => [
         'psr-mock/http' => '^1.0',
-        'guzzlehttp/guzzle' => '^7.0',
+        'guzzlehttp/guzzle' => '^7.0 || ^8.0',
     ],
     'skip' => ['psr-mock/http-client-implementation' => 'A mock answers from a queue and sends nothing.'],
     'expect' => [
