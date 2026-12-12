@@ -8,6 +8,7 @@ Each package of the suite has unit tests that build every implementation it know
 -   [Scenarios](#scenarios)
 -   [Testing a checkout](#testing-a-checkout)
 -   [Writing a scenario](#writing-a-scenario)
+-   [Keeping up with releases](#keeping-up-with-releases)
 -   [Continuous integration](#continuous-integration)
 
 ## Requirements
@@ -27,11 +28,12 @@ bin/integrate run laravel-12 symfony-7  # single versions
 bin/integrate run 'laravel-1*'          # a pattern
 bin/integrate run --jobs=4              # four at a time
 composer integrate                      # run --jobs=4
+bin/integrate outdated                  # releases the registries and the scenarios do not cover
 ```
 
 A run uses the PHP that started it, and reports a scenario whose range leaves that PHP out as not run. To cover another version, start the run with it: `mise exec php@8.4 -- bin/integrate run`.
 
-The exit code is 0 when every scenario passed, 1 when one failed or none ran, and 2 for a mistake on the command line.
+The exit code is 0 when every scenario passed, 1 when one failed or none ran, and 2 for a mistake on the command line, such as a name that matches no scenario.
 
 Each scenario is installed into `.work/<scenario>` and kept there, so a second run only updates it. Its `install.log` and `check.log` are beside its `composer.json`.
 
@@ -43,7 +45,7 @@ For each scenario the runner writes a `composer.json` that requires the framewor
 2. compares the packages each plural method (`Discover::httpClients()` and the others) lists with the ones the scenario expects to be there;
 3. builds every installed implementation the registries can build, not only the first one, checks it against its PSR interface and uses it: a cache keeps an item, a container reports a missing entry, a dispatcher returns its event, each factory creates its object, a logger takes a record, and an HTTP client posts a request to a local server that echoes it back;
 4. runs the scenario's own application code, where it has some;
-5. fails if a file of the suite raised a deprecation.
+5. fails if a file of the suite raised a deprecation or a warning.
 
 Composer plugins and scripts are off during the install, so no code from an installed package runs until the checks load it.
 
@@ -56,7 +58,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `symfony`       | 3 to 8             | `symfony/symfony` and `nyholm/psr7`.                                                                               |
 | `cakephp`       | 4, 5               | `cakephp/cakephp`.                                                                                                 |
 | `typo3`         | 11 to 14           | `typo3/cms-core`.                                                                                                  |
-| `drupal`        | 9, 10, 11          | `drupal/core`.                                                                                                     |
+| `drupal`        | 9 to 12            | `drupal/core`.                                                                                                     |
 | `silverstripe`  | 4, 5, 6            | `silverstripe/framework`.                                                                                          |
 | `neos-flow`     | 7, 8, 9            | `neos/flow`.                                                                                                       |
 | `joomla`        | 3, 4               | The Joomla Framework's application, DI and HTTP packages. The Joomla CMS is not on Packagist.                      |
@@ -65,11 +67,13 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `mezzio`        | 3                  | `mezzio/mezzio` with Diactoros and the Laminas service manager.                                                    |
 | `spiral`        | 3                  | `spiral/framework` and its Nyholm bridge.                                                                          |
 | `tempest`       | 1, 2, 3            | `tempest/framework`, which requires two of the registries itself. Boots Tempest and sends a request through its HTTP client. |
-| `auth0-php`     | 8, 9               | `auth0/auth0-php`, configured without an HTTP client or factories. Sends a request through the SDK.                |
+| `auth0-php`     | 8, 9               | `auth0/auth0-php`, configured without an HTTP client or factories, and sending a request through the SDK: 8 on the Symfony HTTP client and `nyholm/psr7`, 9 on Guzzle. |
 | `auth0-laravel` | Laravel 11, 12, 13 | `auth0/login` in a Laravel application. Boots it and handles a request that uses the Auth0 guard.                  |
-| `guzzle6`       |                    | Guzzle 6 behind `php-http/guzzle6-adapter`.                                                                        |
-| `priority`      |                    | Several implementations of every interface at once, to hold the order they are tried in.                           |
-| `optimized`     |                    | Laravel 12 installed with `--no-dev --classmap-authoritative`.                                                     |
+| `guzzle6`       |                    | Guzzle 6 behind `php-http/guzzle6-adapter`, with the factories of `http-interop/http-factory-guzzle`.              |
+| `symfony-http-client` |              | `symfony/http-client` with `guzzlehttp/psr7` as the only PSR-17 library, so the client works only with the factories discovery hands it. |
+| `mocks`         |                    | `psr-mock/http` next to Guzzle 7. The mock client and factories come first wherever they offer an implementation.  |
+| `priority`      |                    | Several implementations of every interface at once, to hold which of them wins.                                    |
+| `optimized`     |                    | Laravel 12 installed with `--no-dev --classmap-authoritative`, to hold discovery under an authoritative class map. |
 
 Some versions run on part of the PHP range, because the framework or one of its dependencies does. `bin/integrate list` shows the range of each.
 
@@ -83,7 +87,7 @@ bin/integrate run --local=/path/to/checkouts                 # or in another dir
 bin/integrate run --override=../http-client-implementations  # one package; repeat the option for more
 ```
 
-A checkout is installed as version 1.999.0 through a Composer path repository, whatever branch or commit it is on. The packages that are not overridden still come from Packagist. Each scenario checks that the overridden packages it installed are that version.
+A checkout is installed as version 1.999.0 through a Composer path repository, whatever branch or commit it is on. The packages that are not overridden still come from Packagist. Each scenario checks that the overridden packages it installed are that version and come from that directory.
 
 ## Writing a scenario
 
@@ -93,11 +97,11 @@ A scenario is a file in `scenarios/` that returns an array:
 return [
     'description' => 'Slim, with the packages its application skeleton asks for.',
     'versions' => [
-        '3' => ['require' => ['slim/slim' => '^3.0'}},
+        '3' => ['require' => ['slim/slim' => '^3.0']],
         '4' => [
             'require' => ['slim/slim' => '^4.0', 'php-di/php-di' => '^7.0'],
             'expect' => ['container' => 'DI\Container'],
-            'listed' => ['containers' => ['php-di/php-di'}},
+            'listed' => ['containers' => ['php-di/php-di']],
         ],
     ],
 ];
@@ -106,7 +110,7 @@ return [
 | Key           | Meaning                                                                                                                                                                                                                              |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `description` | One sentence.                                                                                                                                                                                                                        |
-| `require`     | The packages the application requires next to the suite.                                                                                                                                                                             |
+| `require`     | The packages the application requires next to the suite. The first package a version requires is the framework that version stands for.                                                                                             |
 | `versions`    | Versions of the scenario, each an array of these same keys. `require`, `replace`, `expect`, `listed` and `skip` are merged into the scenario's entry by entry; any other key replaces it. Version `12` of `laravel` runs as `laravel-12`. |
 | `php`         | `[lowest, highest]`, or `[lowest, null]` while no PHP version is too new. The default is `['8.2', null]`.                                                                                                                             |
 | `suite`       | `'all'`, the default, requires `psr-discovery/all`. A list such as `['http-client', 'http-factory']` requires nothing: it names the registries the framework brings itself, and the methods of the others are expected to throw.     |
@@ -128,12 +132,23 @@ bin/integrate run slim --record
 
 It prints what was discovered as scenario code and compares nothing. Read it before pasting it: from then on it is what the suite is held to.
 
+## Keeping up with releases
+
+A run tells you that what is covered still works. `bin/integrate outdated` tells you what is not covered. It installs the suite, asks Packagist for the newest stable release of every package the registries list and of the framework of every scenario, and reports:
+
+-   a package whose newest release is outside the range the registry accepts;
+-   a package a registry lists that is not on Packagist;
+-   a framework whose newest release no version of its scenario installs.
+
+The exit code is 1 when it reports something. `--local` and `--override` compare the ranges of a checkout. A range that is narrow on purpose is named in `Outdated::ACCEPTED`, and an entry there that is no longer needed is reported too.
+
 ## Continuous integration
 
 `.github/workflows/integration.yml` runs every scenario on PHP 8.2 to 8.6. It runs:
 
 -   every week against the released packages, because a new release of a framework can break discovery without any change here;
 -   on pull requests and pushes in this repository, through `ci.yml`;
+-   by hand, against the released packages or, with `repository` and `ref`, against a commit of one suite repository;
 -   from a repository of the suite, to test a pull request there before it is released:
 
 ```yaml
@@ -147,3 +162,9 @@ It prints what was discovered as scenario code and compares nothing. Read it bef
 ```
 
 A failed job uploads its report and the logs of every scenario as an artifact.
+
+`.github/workflows/outdated.yml` runs `bin/integrate outdated` every week.
+
+GitHub disables a scheduled workflow after 60 days without activity in its repository, and it stays disabled when commits resume. The `Schedule` job of `integration.yml` fails when either scheduled workflow is not active, in this repository and in every repository that calls it. Enable one again with `gh workflow enable integration.yml -R psr-discovery/integration-tests`.
+
+`ci.yml` also runs `bin/canary`, which removes a candidate from a copy of `http-client-implementations` and requires the runner to fail on it. A runner that cannot fail would pass everything.

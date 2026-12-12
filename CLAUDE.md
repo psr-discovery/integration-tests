@@ -18,33 +18,37 @@ bin/integrate run --jobs=4         # in parallel (composer integrate does this)
 bin/integrate run --local          # against the suite checkouts in the parent directory
 bin/integrate run --override=DIR   # against one checkout; repeatable
 bin/integrate run slim --record    # print what was discovered as scenario code, compare nothing
+bin/integrate outdated             # newest releases the registries or the scenarios do not cover
+bin/canary COPY WORK               # prove the runner fails: COPY is a copy of http-client-implementations
 composer install                   # only for php-cs-fixer
 composer phpcs                     # dry run; composer phpcs:fix applies
 ```
 
 - A run uses the PHP that started it. Covering 8.2 to 8.6 means five runs: `mise exec php@8.4 -- bin/integrate run --jobs=6`. `mise.toml` pins 8.2.
-- Exit code 0 when all passed, 1 when one failed or nothing ran, 2 for a usage error.
+- Exit code 0 when all passed, 1 when one failed or nothing ran, 2 for a usage error: an unknown command or option, or a name that matches no scenario.
 - Installs go to `.work/<id>/` (gitignored) and are reused. A failure leaves `install.log`, `check.log` and `server.log` there, with the generated `composer.json`.
-- There is no unit test suite for the runner. After changing it, run the scenarios, then prove it can fail: point `--override` at a copy of a registry with a candidate removed and expect exit code 1.
+- There is no unit test suite for the runner. After changing it, run the scenarios, then prove it can fail with `bin/canary`: it renames a candidate in a copy of `http-client-implementations`, runs `guzzle6` against the copy, and requires exit code 1 and the line that names the missing client. CI runs it as the `Canary` job. It edits the registry file and puts it back, so give it a copy, not the sibling checkout.
 - Needs Composer 2.10 or newer, for the `policy` config block.
 
 ## Architecture
 
 Two processes, and no shared autoloader between them.
 
-The runner (`bin/integrate`, `src/`) has no dependencies and no Composer autoloader: `bin/integrate` requires the ten files of `src/` by hand. `Cli` parses the command, `Scenarios` turns `scenarios/*.php` into `Cell` objects (one per scenario version), and `Runner` takes each cell through `Project` (writes `composer.json`, runs `composer update`), `EchoServer` (a `php -S` server on a free local port that answers every request with a JSON description of it) and the check process. `--jobs` starts child `bin/integrate run <id> --quiet --report=<file>` processes and reads their reports back.
+The runner (`bin/integrate`, `src/`) has no dependencies and no Composer autoloader: `bin/integrate` requires the eleven files of `src/` by hand. `Cli` parses the command, `Scenarios` turns `scenarios/*.php` into `Cell` objects (one per scenario version), and `Runner` takes each cell through `Project` (writes `composer.json`, runs `composer update`), `EchoServer` (a `php -S` server on a free local port that answers every request with a JSON description of it) and the check process. `--jobs` starts child `bin/integrate run <id> --quiet --report=<file>` processes and reads their reports back.
 
 The check process is `runtime/check.php`, started with the application's directory. It loads the application's `vendor/autoload.php`, so everything in `runtime/` and `apps/` runs inside the application and can only rely on what that application installed, plus `src/Suite.php`, which it requires for the constants. It reads `check-input.json`, writes `check-output.json`, and the runner compares that output with the cell's expectations in `Result::failures()`. A check process that exits non-zero or writes no output fails the cell at the `check` stage.
 
-What the check process does, in order: registers a handler that records deprecations raised from files of the suite and swallows the rest; verifies overridden packages are installed at `Suite::OVERRIDE_VERSION`; runs the cell's `bootstrap`; calls the ten `Discover` methods and their plural forms; builds every listed candidate that `candidates()` of the registry can build and runs `Exercises` on it; runs the cell's `app`.
+What the check process does, in order: registers a handler that records deprecations and warnings raised from files of the suite, swallows other deprecations and leaves other warnings to PHP; verifies overridden packages are installed at `Suite::OVERRIDE_VERSION` and from the directory the runner was given; runs the cell's `bootstrap`; calls the ten `Discover` methods and their plural forms; builds every listed candidate that `candidates()` of the registry can build and runs `Exercises` on it; runs the cell's `app`.
 
 Things that follow from this design:
 
 - `expect` is exact: the class of what each method returns, and `null` for every method not named. A registry change that alters what an application gets fails here on purpose, and the scenario is then updated deliberately. `listed` is a lower bound, since frameworks add dependencies over time.
 - A candidate can be listed and not built. `allCandidates()` in the registries includes implementations that need configuration (`symfony/cache`, `monolog/monolog`, `illuminate/log` and others). So Laravel discovering no logger and Symfony no cache is the suite's design, not a failure.
-- Deprecations are attributed by file path, and a path-repository install is a symlink, so the handler compares against the real path of each installed suite package.
+- Deprecations and warnings are attributed by file path, and a path-repository install is a symlink, so the handler compares against the real path of each installed suite package. A warning silenced with `@` is not recorded.
+- A singular method is called inside a `try` and its plural form after it, so an exception from one is not reported as the other's. Nothing checks `singleton: true`: the unit tests of the core hold that, and it does not depend on the application.
 - `Project` installs with `--no-plugins --no-scripts` and `allow-plugins: false`. Packages with custom installers (TYPO3, Drupal, WordPress core) land in `vendor/` and no framework scaffolding runs. `policy.advisories.block: false` is there because the old framework majors have known advisories and Composer would otherwise refuse them.
-- An override is a Composer path repository with `options.versions` set to 1.999.0. That version is stable and satisfies every `^1` constraint, and a path repository is canonical, so Packagist is not asked for that package. The git state of the checkout does not matter.
+- An override is a Composer path repository with `options.versions` set to 1.999.0. That version is stable and satisfies every `^1` constraint, and a path repository is canonical, so Packagist is not asked for that package. The git state of the checkout does not matter. Composer does not relink a path package whose version and reference are unchanged, and every override has the same version, so `options` also carries the directory with `reference: config`: the reference is then a hash that changes with the directory, and a work directory that last ran against another checkout is relinked. `symlink: true` keeps Composer from falling back to a copy.
+- `bin/integrate outdated` installs the `bare` cell and runs `runtime/outdated.php` inside it. That script reads `allCandidates()` of every registry and, from the runner, the framework of every scenario version, which is the first package of the version's own `require`. It asks Packagist for each package once. `Outdated::ACCEPTED` names the ranges that are narrow on purpose, as `owner: package`: `httpRequestFactory(): typo3/cms-core`, because from version 12 TYPO3's request factory needs a constructor argument and the registry stops at 11. An entry that no longer applies is reported, so the list cannot go stale.
 
 ## Scenarios
 
@@ -52,7 +56,7 @@ The README documents the scenario format. What is not obvious from the files:
 
 - A cell's `php` range is where it installs and passes, found by running it. Leave the upper bound `null` unless a version is known to fail, so a new PHP version is picked up without touching every file. The bounds that exist, and why:
     - `cakephp-4`, `drupal-9` and `joomla-3` stop at PHP 8.3: they need `laminas/laminas-diactoros` 2 (Drupal 9 a fork of it), which does.
-    - `laravel-13`, `drupal-11`, `joomla-4` and `silverstripe-6` start at 8.3; `symfony-8`, `tempest-1` and `tempest-2` at 8.4.
+    - `laravel-13`, `drupal-11`, `joomla-4` and `silverstripe-6` start at 8.3; `symfony-8`, `tempest-1` and `tempest-2` at 8.4; `drupal-12` at 8.5.
     - `tempest-3` runs on 8.5 only: it needs 8.5, and the `nette/php-generator` release it pins excludes 8.6.
     - `auth0-laravel-11` and `auth0-laravel-12` stop at 8.5: on 8.6 those Laravel versions throw on a deprecation in their session handlers as soon as the Auth0 guard opens the session. `laravel-11` and `laravel-12` themselves do not boot the framework and pass there.
 - `laravel` 7 to 10 require Guzzle because the application skeleton did; the framework alone brings no PSR-18 client. From 11 on the framework requires it.
@@ -60,22 +64,29 @@ The README documents the scenario format. What is not obvious from the files:
 - `neos-flow-7` expects the five factories of `neos/http-factories`, one class per method. Flow 7 installs `guzzlehttp/psr7` 1, which has no PSR-17 factory, so the last candidate of the registries is the only match. Flow 8 and 9 install the same package next to `guzzlehttp/psr7` 2 and get Guzzle's factory, which ranks first.
 - `spiral` requires `spiral/nyholm-bridge` because `spiral/framework` does not resolve without a PSR-17 implementation.
 - `silverstripe` has a bootstrap that pushes an empty config manifest; the Injector throws on any lookup without one.
+- `wordpress-6` starts at WordPress 6.2, the first release that bundles Requests 2, which the adapter needs.
 - `wordpress` replaces `rmccue/requests` so the adapter uses the copy WordPress bundles, and its bootstrap registers that copy's autoloader. WordPress itself is not booted.
-- `tempest` sets `suite` to the two registries Tempest requires, so `psr-discovery/all` is not installed and the other six methods are expected to throw `SupportPackageNotFoundException`.
+- `tempest` sets `suite` to the two registries Tempest requires, so `psr-discovery/all` is not installed and the other four methods (cache, container, event dispatcher, log) are expected to throw `SupportPackageNotFoundException`.
 - `priority` skips the use check for `cache/void-adapter`, which stores nothing by design.
+- `mocks` pins Guzzle 7: the psr-mock packages require `psr/http-message` `^1.0`, which the `guzzlehttp/psr7` 3 of Guzzle 8 excludes. It skips the use check of the mock client, which answers from a queue and sends nothing. It is the only place a mock builder runs; the registries cannot install these packages for their own tests.
+- `symfony-http-client` must not gain `nyholm/psr7` or `php-http/discovery`. With either installed Symfony's client finds factories by itself, and the cell stops showing that the builder passed it the discovered ones.
+- `auth0-php-8` runs the SDK on `symfony/http-client` with `nyholm/psr7`, and `auth0-php-9` on Guzzle 7 or 8, whichever resolves. The `auth0-laravel` cells keep SDK 8 on Guzzle.
+- `guzzle6` takes its factories from `http-interop/http-factory-guzzle`, and is the only cell that builds those five classes.
 - `typo3` 12 and later do not list `typo3/cms-core` as a request factory: the registry limits that candidate to version 11, whose constructor takes no arguments.
 
 When adding a scenario: write `require`, run it with `--record` on the lowest and the highest PHP, read what it prints, and paste it. A framework that needs code before discovery works gets a `bootstrap` file in `apps/`; one that consumes the suite itself (Tempest, the Auth0 SDK) gets an `app` file that proves the framework ended up with the discovered object and can send a request with it.
 
 ## Continuous integration
 
-- `.github/workflows/integration.yml` runs the scenarios on PHP 8.2 to 8.6, one job per PHP version with `--jobs=4`. Triggers: weekly schedule, manual dispatch (optional list of scenarios), and `workflow_call`.
-- `.github/workflows/ci.yml` runs on pull requests and pushes to `main`: it calls `integration.yml`, runs php-cs-fixer on PHP 8.2, `composer validate --strict` and `composer-normalize --dry-run`, and ends with the `Required` job the other repositories of the suite also have.
+- `.github/workflows/integration.yml` runs the scenarios on PHP 8.2 to 8.6, one job per PHP version with `--jobs=4`. Triggers: weekly schedule, manual dispatch (optional list of scenarios, and `repository` with `ref` to test one commit of a suite repository), and `workflow_call`. No step caches Composer's downloads: a cache saved by a pull request can be restored only by re-runs of that pull request, so it was almost never hit and filled the cache quota.
+- Its `Schedule` job reads the state of `integration.yml` and `outdated.yml` in this repository and fails when one is not `active`. GitHub disables scheduled workflows after 60 days without repository activity and does not enable them again when commits resume; a disabled schedule cannot report itself, so the check runs on every pull request here and in the repositories that call the workflow. When the state cannot be read, the job warns and passes.
+- `.github/workflows/outdated.yml` runs `bin/integrate outdated` weekly and on manual dispatch. A failure there means a registry range or a scenario has to follow a release.
+- `.github/workflows/ci.yml` runs on pull requests and pushes to `main`: it calls `integration.yml`, runs `bin/canary` against a checkout of `http-client-implementations`, runs php-cs-fixer on PHP 8.2, `composer validate --strict` and `composer-normalize --dry-run`, and ends with the `Required` job the other repositories of the suite also have.
 - Called with `repository` and `ref`, `integration.yml` checks out this repository's `main`, checks out that commit into `override/` and runs with `--override=override`. That is how a suite repository tests a pull request before release. The README has the caller job.
 - Adding a PHP version means adding it to the matrix in `integration.yml`. The scenarios follow by themselves unless one has to be capped.
 
 ## Conventions
 
-php-cs-fixer formats `apps/`, `runtime/`, `scenarios/`, `src/` and `bin/integrate` with the suite's rules: `declare(strict_types=1)`, `final` classes, Yoda comparisons, `! $x` spacing, static closures, trailing commas in multiline lists, class members sorted alphabetically within their visibility group. Run `composer phpcs:fix` instead of formatting by hand.
+php-cs-fixer formats `apps/`, `runtime/`, `scenarios/`, `src/` and `bin/integrate` with the suite's rules (`bin/canary` is a shell script): `declare(strict_types=1)`, `final` classes, Yoda comparisons, `! $x` spacing, static closures, trailing commas in multiline lists, class members sorted alphabetically within their visibility group. Run `composer phpcs:fix` instead of formatting by hand.
 
 Commit subjects use `feat:`, `fix:`, `chore:` and `docs:`, as in the rest of the suite.
