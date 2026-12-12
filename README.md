@@ -66,6 +66,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `slim`          | 3, 4               | `slim/slim`, and for 4 the PSR-7, container and logger packages its skeleton uses.                                 |
 | `mezzio`        | 3                  | `mezzio/mezzio` with Diactoros and the Laminas service manager.                                                    |
 | `spiral`        | 3                  | `spiral/framework` and its Nyholm bridge.                                                                          |
+| `yii`           | 3                  | The packages the Yii 3 application template requires. The one framework here whose logger is discovered.          |
 | `tempest`       | 1, 2, 3            | `tempest/framework`, which requires two of the registries itself. Boots Tempest and sends a request through its HTTP client. |
 | `auth0-php`     | 8, 9               | `auth0/auth0-php`, configured without an HTTP client or factories, and sending a request through the SDK: 8 on the Symfony HTTP client and `nyholm/psr7`, 9 on Guzzle. |
 | `auth0-laravel` | Laravel 11, 12, 13 | `auth0/login` in a Laravel application. Boots it and handles a request that uses the Auth0 guard.                  |
@@ -73,6 +74,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `symfony-http-client` |              | `symfony/http-client` with `guzzlehttp/psr7` as the only PSR-17 library, so the client works only with the factories discovery hands it. |
 | `mocks`         |                    | `psr-mock/http` next to Guzzle 7. The mock client and factories come first wherever they offer an implementation.  |
 | `priority`      |                    | Several implementations of every interface at once, to hold which of them wins.                                    |
+| `cache-ranges`  | php-cache 1, Stash 0.16, 0.17 | The oldest releases the cache registry accepts: `cache/array-adapter` and `cache/void-adapter` 1, and `tedivm/stash` 0.16 and 0.17. |
 | `optimized`     |                    | Laravel 12 installed with `--no-dev --classmap-authoritative`, to hold discovery under an authoritative class map. |
 
 Some versions run on part of the PHP range, because the framework or one of its dependencies does. `bin/integrate list` shows the range of each.
