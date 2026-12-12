@@ -79,7 +79,6 @@ foreach (Suite::METHODS as $method => $meta) {
 
     try {
         $instance = Discover::{$method}();
-        $listed[$meta['plural']] = array_values(array_map(static fn (CandidateEntity $candidate): string => $candidate->getPackage(), Discover::{$meta['plural']}()));
     } catch (SupportPackageNotFoundException) {
         $discovered[$method] = Suite::UNSUPPORTED;
 
@@ -91,6 +90,7 @@ foreach (Suite::METHODS as $method => $meta) {
         continue;
     }
 
+    $listed[$meta['plural']] = array_values(array_map(static fn (CandidateEntity $candidate): string => $candidate->getPackage(), Discover::{$meta['plural']}()));
     $instances[$method] = $instance;
     $discovered[$method] = null === $instance ? null : $instance::class;
 
