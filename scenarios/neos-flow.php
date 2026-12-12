@@ -16,6 +16,7 @@ return [
             'expect' => [
                 'httpRequestFactory' => 'Neos\Http\Factories\RequestFactory',
                 'httpResponseFactory' => 'Neos\Http\Factories\ResponseFactory',
+                'httpServerRequestFactory' => null,
                 'httpStreamFactory' => 'Neos\Http\Factories\StreamFactory',
                 'httpUploadedFileFactory' => 'Neos\Http\Factories\UploadedFileFactory',
                 'httpUriFactory' => 'Neos\Http\Factories\UriFactory',

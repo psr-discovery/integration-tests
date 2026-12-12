@@ -15,6 +15,7 @@ return [
                 'container' => 'Laminas\ServiceManager\ServiceManager',
                 'httpRequestFactory' => 'Laminas\Diactoros\RequestFactory',
                 'httpResponseFactory' => 'Laminas\Diactoros\ResponseFactory',
+                'httpServerRequestFactory' => 'Laminas\Diactoros\ServerRequestFactory',
                 'httpStreamFactory' => 'Laminas\Diactoros\StreamFactory',
                 'httpUploadedFileFactory' => 'Laminas\Diactoros\UploadedFileFactory',
                 'httpUriFactory' => 'Laminas\Diactoros\UriFactory',

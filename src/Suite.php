@@ -9,6 +9,7 @@ final class Suite
     public const FACTORIES = [
         'httpRequestFactory',
         'httpResponseFactory',
+        'httpServerRequestFactory',
         'httpStreamFactory',
         'httpUploadedFileFactory',
         'httpUriFactory',
@@ -21,6 +22,7 @@ final class Suite
         'httpClient' => ['class' => 'PsrDiscovery\Implementations\Psr18\Clients', 'plural' => 'httpClients', 'registry' => 'http-client', 'interface' => 'Psr\Http\Client\ClientInterface'],
         'httpRequestFactory' => ['class' => 'PsrDiscovery\Implementations\Psr17\RequestFactories', 'plural' => 'httpRequestFactories', 'registry' => 'http-factory', 'interface' => 'Psr\Http\Message\RequestFactoryInterface'],
         'httpResponseFactory' => ['class' => 'PsrDiscovery\Implementations\Psr17\ResponseFactories', 'plural' => 'httpResponseFactories', 'registry' => 'http-factory', 'interface' => 'Psr\Http\Message\ResponseFactoryInterface'],
+        'httpServerRequestFactory' => ['class' => 'PsrDiscovery\Implementations\Psr17\ServerRequestFactories', 'plural' => 'httpServerRequestFactories', 'registry' => 'http-factory', 'interface' => 'Psr\Http\Message\ServerRequestFactoryInterface'],
         'httpStreamFactory' => ['class' => 'PsrDiscovery\Implementations\Psr17\StreamFactories', 'plural' => 'httpStreamFactories', 'registry' => 'http-factory', 'interface' => 'Psr\Http\Message\StreamFactoryInterface'],
         'httpUploadedFileFactory' => ['class' => 'PsrDiscovery\Implementations\Psr17\UploadedFileFactories', 'plural' => 'httpUploadedFileFactories', 'registry' => 'http-factory', 'interface' => 'Psr\Http\Message\UploadedFileFactoryInterface'],
         'httpUriFactory' => ['class' => 'PsrDiscovery\Implementations\Psr17\UriFactories', 'plural' => 'httpUriFactories', 'registry' => 'http-factory', 'interface' => 'Psr\Http\Message\UriFactoryInterface'],

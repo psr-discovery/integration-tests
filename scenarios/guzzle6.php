@@ -12,6 +12,7 @@ return [
         'httpClient' => 'Http\Adapter\Guzzle6\Client',
         'httpRequestFactory' => 'Http\Factory\Guzzle\RequestFactory',
         'httpResponseFactory' => 'Http\Factory\Guzzle\ResponseFactory',
+        'httpServerRequestFactory' => 'Http\Factory\Guzzle\ServerRequestFactory',
         'httpStreamFactory' => 'Http\Factory\Guzzle\StreamFactory',
         'httpUploadedFileFactory' => 'Http\Factory\Guzzle\UploadedFileFactory',
         'httpUriFactory' => 'Http\Factory\Guzzle\UriFactory',

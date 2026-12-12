@@ -17,6 +17,7 @@ return [
                 'container' => 'DI\Container',
                 'httpRequestFactory' => 'Slim\Psr7\Factory\RequestFactory',
                 'httpResponseFactory' => 'Slim\Psr7\Factory\ResponseFactory',
+                'httpServerRequestFactory' => 'Slim\Psr7\Factory\ServerRequestFactory',
                 'httpStreamFactory' => 'Slim\Psr7\Factory\StreamFactory',
                 'httpUploadedFileFactory' => 'Slim\Psr7\Factory\UploadedFileFactory',
                 'httpUriFactory' => 'Slim\Psr7\Factory\UriFactory',

@@ -25,6 +25,7 @@ final class Exercises
             'httpClient' => self::client($checks, $label . 'sends a request', $instance, $discovered, $url),
             'httpRequestFactory' => $checks->attempt($label . 'creates a request', static fn (): bool | string => self::request($instance)),
             'httpResponseFactory' => $checks->attempt($label . 'creates a response', static fn (): bool | string => self::response($instance)),
+            'httpServerRequestFactory' => $checks->attempt($label . 'creates a server request', static fn (): bool | string => self::serverRequest($instance)),
             'httpStreamFactory' => $checks->attempt($label . 'creates streams', static fn (): bool | string => self::streams($instance)),
             'httpUploadedFileFactory' => self::upload($checks, $label . 'creates an uploaded file', $instance, $discovered),
             'httpUriFactory' => $checks->attempt($label . 'creates a URI', static fn (): bool | string => self::uri($instance)),
@@ -126,6 +127,14 @@ final class Exercises
         $status = $factory->createResponse(201)->getStatusCode();
 
         return 201 === $status ? true : 'it created a response with status ' . $status;
+    }
+
+    private static function serverRequest(object $factory): bool | string
+    {
+        $request = $factory->createServerRequest('POST', 'https://example.test/path?query=1', ['REMOTE_ADDR' => '192.0.2.1']);
+        $found = [$request->getMethod(), (string) $request->getUri(), $request->getServerParams()['REMOTE_ADDR'] ?? null];
+
+        return ['POST', 'https://example.test/path?query=1', '192.0.2.1'] === $found ? true : 'it created ' . json_encode($found);
     }
 
     private static function streams(object $factory): bool | string
