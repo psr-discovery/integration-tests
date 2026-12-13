@@ -35,7 +35,7 @@ A run uses the PHP that started it, and reports a scenario whose range leaves th
 
 The exit code is 0 when every scenario passed, 1 when one failed or none ran, and 2 for a mistake on the command line, such as a name that matches no scenario.
 
-Each scenario is installed into `.work/<scenario>` and kept there, so a second run only updates it. Its `install.log` and `check.log` are beside its `composer.json`.
+Each scenario is installed into `.work/<scenario>` and kept there, so a second run only updates it. Its `install.log` and `check.log` are beside its `composer.json`. A `composer update` that fails is run once more, because installs that run side by side can trip over each other in Composer's cache. A scenario that passed on the second attempt says so, and its `install.log` holds both attempts.
 
 ## What a run checks
 
