@@ -17,6 +17,7 @@ final class Suite
 
     public const METHODS = [
         'cache' => ['class' => 'PsrDiscovery\Implementations\Psr6\Caches', 'plural' => 'caches', 'registry' => 'cache', 'interface' => 'Psr\Cache\CacheItemPoolInterface'],
+        'clock' => ['class' => 'PsrDiscovery\Implementations\Psr20\Clocks', 'plural' => 'clocks', 'registry' => 'clock', 'interface' => 'Psr\Clock\ClockInterface'],
         'container' => ['class' => 'PsrDiscovery\Implementations\Psr11\Containers', 'plural' => 'containers', 'registry' => 'container', 'interface' => 'Psr\Container\ContainerInterface'],
         'eventDispatcher' => ['class' => 'PsrDiscovery\Implementations\Psr14\EventDispatchers', 'plural' => 'eventDispatchers', 'registry' => 'event-dispatcher', 'interface' => 'Psr\EventDispatcher\EventDispatcherInterface'],
         'httpClient' => ['class' => 'PsrDiscovery\Implementations\Psr18\Clients', 'plural' => 'httpClients', 'registry' => 'http-client', 'interface' => 'Psr\Http\Client\ClientInterface'],
@@ -37,6 +38,7 @@ final class Suite
     public const PACKAGES = [
         'psr-discovery/all',
         'psr-discovery/cache-implementations',
+        'psr-discovery/clock-implementations',
         'psr-discovery/container-implementations',
         'psr-discovery/discovery',
         'psr-discovery/event-dispatcher-implementations',
@@ -46,7 +48,7 @@ final class Suite
         'psr-discovery/simple-cache-implementations',
     ];
 
-    public const REGISTRIES = ['cache', 'container', 'event-dispatcher', 'http-client', 'http-factory', 'log', 'simple-cache'];
+    public const REGISTRIES = ['cache', 'clock', 'container', 'event-dispatcher', 'http-client', 'http-factory', 'log', 'simple-cache'];
 
     public const UNSUPPORTED = '(support package not installed)';
 }

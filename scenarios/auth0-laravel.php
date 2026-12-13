@@ -8,12 +8,14 @@ return [
     'require' => ['auth0/login' => '^7.0'],
     'app' => 'apps/auth0-laravel.php',
     'expect' => [
+        'clock' => 'Carbon\FactoryImmutable',
         'container' => 'Illuminate\Container\Container',
         'eventDispatcher' => 'Symfony\Component\EventDispatcher\EventDispatcher',
         'httpClient' => 'GuzzleHttp\Client',
         'httpFactories' => 'GuzzleHttp\Psr7\HttpFactory',
     ],
     'listed' => [
+        'clocks' => ['nesbot/carbon', 'symfony/clock'],
         'containers' => ['laravel/framework', 'illuminate/container'],
         'eventDispatchers' => ['symfony/event-dispatcher'],
         'httpClients' => ['guzzlehttp/guzzle'],

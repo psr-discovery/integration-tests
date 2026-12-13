@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'description' => 'The TYPO3 core.',
     'expect' => [
+        'clock' => 'Symfony\Component\Clock\Clock',
         'container' => 'Symfony\Component\DependencyInjection\Container',
         'eventDispatcher' => 'Symfony\Component\EventDispatcher\EventDispatcher',
         'httpClient' => 'GuzzleHttp\Client',
@@ -12,6 +13,7 @@ return [
     ],
     'listed' => [
         'caches' => ['symfony/cache'],
+        'clocks' => ['symfony/clock'],
         'containers' => ['symfony/dependency-injection'],
         'eventDispatchers' => ['symfony/event-dispatcher'],
         'httpClients' => ['guzzlehttp/guzzle'],
@@ -23,7 +25,11 @@ return [
     'versions' => [
         '11' => [
             'require' => ['typo3/cms-core' => '^11.0'],
-            'listed' => ['httpRequestFactories' => ['guzzlehttp/psr7', 'typo3/cms-core']],
+            'expect' => ['clock' => null],
+            'listed' => [
+                'clocks' => [],
+                'httpRequestFactories' => ['guzzlehttp/psr7', 'typo3/cms-core'],
+            ],
         ],
         '12' => ['require' => ['typo3/cms-core' => '^12.0']],
         '13' => ['require' => ['typo3/cms-core' => '^13.0']],

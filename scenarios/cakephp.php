@@ -26,6 +26,10 @@ return [
             'php' => ['8.2', '8.3'],
             'require' => ['cakephp/cakephp' => '^4.0'],
         ],
-        '5' => ['require' => ['cakephp/cakephp' => '^5.0']],
+        '5' => [
+            'require' => ['cakephp/cakephp' => '^5.0'],
+            'expect' => ['clock' => 'Cake\Chronos\ClockFactory'],
+            'listed' => ['clocks' => ['cakephp/chronos']],
+        ],
     ],
 ];

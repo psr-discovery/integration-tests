@@ -43,7 +43,7 @@ For each scenario the runner writes a `composer.json` that requires the framewor
 
 1. calls every `Discover` method and compares the class of what it returns with the one the scenario expects, including the methods expected to return `null`;
 2. compares the packages each plural method (`Discover::httpClients()` and the others) lists with the ones the scenario expects to be there;
-3. builds every installed implementation the registries can build, not only the first one, checks it against its PSR interface and uses it: a cache keeps an item, a simple cache keeps a value, a container reports a missing entry, a dispatcher returns its event, each of the six factories creates its object, a logger takes a record, and an HTTP client posts a request to a local server that echoes it back;
+3. builds every installed implementation the registries can build, not only the first one, checks it against its PSR interface and uses it: a cache keeps an item, a simple cache keeps a value, a clock tells the time, a container reports a missing entry, a dispatcher returns its event, each of the six factories creates its object, a logger takes a record, and an HTTP client posts a request to a local server that echoes it back;
 4. runs the scenario's own application code, where it has some;
 5. fails if a file of the suite raised a deprecation or a warning.
 
@@ -75,6 +75,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `mocks`         |                    | `psr-mock/http` next to Guzzle. The mock client and factories come first wherever they offer an implementation.    |
 | `priority`      |                    | Several implementations of every interface at once, to hold which of them wins.                                    |
 | `cache-ranges`  | php-cache 1, Stash 0.16, 0.17 | The oldest releases the two cache registries accept: `cache/array-adapter` and `cache/void-adapter` 1, which both build, and `tedivm/stash` 0.16 and 0.17. |
+| `clock-ranges`  | Lendable 3, okvpn 1 | The releases the clock registry accepts and its own tests never install: `lendable/clock` 3, and `okvpn/clock-lts`, which replaces `lcobucci/clock`. |
 | `optimized`     |                    | Laravel 12 installed with `--no-dev --classmap-authoritative`, to hold discovery under an authoritative class map. |
 
 Some versions run on part of the PHP range, because the framework or one of its dependencies does. `bin/integrate list` shows the range of each.

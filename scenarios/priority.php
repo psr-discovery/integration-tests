@@ -22,10 +22,15 @@ return [
         'colinodell/psr-testlogger' => '^1.0',
         'apix/log' => '^1.0',
         'monolog/monolog' => '*',
+        'nesbot/carbon' => '*',
+        'symfony/clock' => '*',
+        'lcobucci/clock' => '*',
+        'beste/clock' => '*',
     ],
     'skip' => ['cache/void-adapter' => 'This cache stores nothing, by design.'],
     'expect' => [
         'cache' => 'Cache\Adapter\PHPArray\ArrayCachePool',
+        'clock' => 'Carbon\FactoryImmutable',
         'container' => 'Illuminate\Container\Container',
         'eventDispatcher' => 'Symfony\Component\EventDispatcher\EventDispatcher',
         'httpClient' => 'GuzzleHttp\Client',
@@ -35,6 +40,7 @@ return [
     ],
     'listed' => [
         'caches' => ['cache/array-adapter', 'cache/void-adapter', 'beste/in-memory-cache'],
+        'clocks' => ['nesbot/carbon', 'symfony/clock', 'lcobucci/clock', 'beste/clock'],
         'containers' => ['illuminate/container', 'league/container', 'php-di/php-di'],
         'eventDispatchers' => ['symfony/event-dispatcher', 'league/event'],
         'httpClients' => ['guzzlehttp/guzzle', 'symfony/http-client', 'kriswallsmith/buzz'],

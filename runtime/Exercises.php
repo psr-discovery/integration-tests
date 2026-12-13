@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrDiscovery\IntegrationTests\Runtime;
 
+use DateTimeImmutable;
 use Psr\Container\NotFoundExceptionInterface;
 use stdClass;
 
@@ -20,6 +21,7 @@ final class Exercises
 
         match ($method) {
             'cache' => $checks->attempt($label . 'keeps an item', static fn (): bool | string => self::cache($instance)),
+            'clock' => $checks->attempt($label . 'tells the time', static fn (): bool | string => self::clock($instance)),
             'container' => $checks->attempt($label . 'reports a missing entry', static fn (): bool | string => self::container($instance)),
             'eventDispatcher' => $checks->attempt($label . 'dispatches an event', static fn (): bool | string => self::eventDispatcher($instance)),
             'httpClient' => self::client($checks, $label . 'sends a request', $instance, $discovered, $url),
@@ -78,6 +80,17 @@ final class Exercises
 
             return ['POST', '/echo', 'psr-discovery', 'ping'] === $found ? true : 'the server saw ' . json_encode($found);
         });
+    }
+
+    private static function clock(object $clock): bool | string
+    {
+        $now = $clock->now();
+
+        if (! $now instanceof DateTimeImmutable) {
+            return 'now() returned ' . get_debug_type($now);
+        }
+
+        return abs($now->getTimestamp() - time()) <= 60 ? true : 'now() returned ' . $now->format(DATE_ATOM);
     }
 
     private static function container(object $container): bool | string
