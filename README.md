@@ -66,7 +66,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `slim`          | 3, 4               | `slim/slim`, and for 4 the PSR-7, container and logger packages its skeleton uses.                                 |
 | `mezzio`        | 3                  | `mezzio/mezzio` with Diactoros and the Laminas service manager.                                                    |
 | `spiral`        | 3                  | `spiral/framework` and its Nyholm bridge.                                                                          |
-| `yii`           | 3                  | The packages the Yii 3 application template requires. The one framework here whose logger is discovered.          |
+| `yii`           | 3                  | The packages the Yii 3 application template requires.                                                              |
 | `tempest`       | 1, 2, 3            | `tempest/framework`, which requires two of the registries itself. Boots Tempest and sends a request through its HTTP client. |
 | `auth0-php`     | 8, 9               | `auth0/auth0-php`, configured without an HTTP client or factories, and sending a request through the SDK: 8 on the Symfony HTTP client and `nyholm/psr7`, 9 on Guzzle. |
 | `auth0-laravel` | Laravel 11, 12, 13 | `auth0/login` in a Laravel application. Boots it and handles a request that uses the Auth0 guard.                  |
