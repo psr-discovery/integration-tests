@@ -14,6 +14,7 @@ final class Outdated
         'cache-ranges: cache/array-adapter',
         'cache-ranges: tedivm/stash',
         'clock-ranges: lendable/clock',
+        'clock-ranges: nesbot/carbon',
         'httpRequestFactory(): typo3/cms-core',
     ];
 

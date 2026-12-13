@@ -5,6 +5,11 @@ declare(strict_types=1);
 return [
     'description' => 'The releases the clock registry accepts and its own test suite never installs.',
     'versions' => [
+        'carbon-2' => [
+            'require' => ['nesbot/carbon' => '^2.69'],
+            'expect' => ['clock' => 'Carbon\FactoryImmutable'],
+            'listed' => ['clocks' => ['nesbot/carbon']],
+        ],
         'lendable-3' => [
             'require' => ['lendable/clock' => '^3.0'],
             'expect' => ['clock' => 'Lendable\Clock\SystemClock'],

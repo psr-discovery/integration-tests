@@ -78,7 +78,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `mocks`         |                    | `psr-mock/http` next to Guzzle. The mock client and factories come first wherever they offer an implementation.    |
 | `priority`      |                    | Several implementations of every interface at once, to hold which of them wins.                                    |
 | `cache-ranges`  | php-cache 1, Stash 0.16, 0.17 | The oldest releases the two cache registries accept: `cache/array-adapter` and `cache/void-adapter` 1, which both build, and `tedivm/stash` 0.16 and 0.17. |
-| `clock-ranges`  | Lendable 3, Nexus 1, okvpn 1 | The releases the clock registry accepts and its own tests never install: `lendable/clock` 3, `nexusphp/clock`, which needs PHP 8.3, and `okvpn/clock-lts`, which replaces `lcobucci/clock`. |
+| `clock-ranges`  | Carbon 2, Lendable 3, Nexus 1, okvpn 1 | The releases the clock registry accepts and its own tests never install: `nesbot/carbon` 2, which advisories keep out of every other install, `lendable/clock` 3, `nexusphp/clock`, which needs PHP 8.3, and `okvpn/clock-lts`, which replaces `lcobucci/clock`. |
 | `optimized`     |                    | Laravel 12 installed with `--no-dev --classmap-authoritative`, to hold discovery under an authoritative class map. |
 
 Some versions run on part of the PHP range, because the framework or one of its dependencies does. `bin/integrate list` shows the range of each.
