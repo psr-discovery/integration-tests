@@ -57,8 +57,8 @@ The README documents the scenario format. What is not obvious from the files:
 
 - A cell's `php` range is where it installs and passes, found by running it. Leave the upper bound `null` unless a version is known to fail, so a new PHP version is picked up without touching every file. The bounds that exist, and why:
     - `cakephp-4`, `drupal-9` and `joomla-3` stop at PHP 8.3: they need `laminas/laminas-diactoros` 2 (Drupal 9 a fork of it), which does.
-    - `laravel-13`, `drupal-11`, `joomla-4`, `silverstripe-6` and `clock-ranges-nexus-1` start at 8.3; `symfony-8`, `tempest-1` and `tempest-2` at 8.4; `drupal-12` at 8.5.
-    - `tempest-3` runs on 8.5 only: it needs 8.5, and the `nette/php-generator` release it pins excludes 8.6.
+    - `laravel-13`, `drupal-11`, `joomla-4`, `silverstripe-6` and `clock-ranges-nexus-1` start at 8.3; `symfony-8` and every Tempest cell at 8.4; `drupal-12` and the Tempest 3 cells at 8.5.
+    - `tempest-3`, `tempest-3-first` and `tempest-all-3` run on 8.5 only: `tempest/framework` 3 needs 8.5, and the `nette/php-generator` release it pins excludes 8.6. The components of Tempest 3 install on 8.6, so the `-3` cells of `tempest-http-client` and `tempest-components` have no upper bound.
     - `yii-3` stops at 8.5: `yiisoft/yii-runner-http`, `yiisoft/middleware-dispatcher` and others of its packages do.
     - `auth0-laravel-11` and `auth0-laravel-12` stop at 8.5: on 8.6 those Laravel versions throw on a deprecation in their session handlers as soon as the Auth0 guard opens the session. `laravel-11` and `laravel-12` themselves do not boot the framework and pass there.
 - `laravel` 7 to 10 require Guzzle because the application skeleton did; the framework alone brings no PSR-18 client. From 11 on the framework requires it.
@@ -68,7 +68,12 @@ The README documents the scenario format. What is not obvious from the files:
 - `silverstripe` has a bootstrap that pushes an empty config manifest; the Injector throws on any lookup without one.
 - `wordpress-6` starts at WordPress 6.2, the first release that bundles Requests 2, which the adapter needs.
 - `wordpress` replaces `rmccue/requests` so the adapter uses the copy WordPress bundles, and its bootstrap registers that copy's autoloader. WordPress itself is not booted.
-- `tempest` sets `suite` to the two registries Tempest requires, so `psr-discovery/all` is not installed and the other six methods (cache, clock, container, event dispatcher, log, simple cache) are expected to throw `SupportPackageNotFoundException`.
+- Tempest is the one framework that requires the suite itself. `tempest/http-client` requires the HTTP client and HTTP factory registries, and its `HttpClientDriverInitializer` passes `Discover::httpClient()`, `httpUriFactory()`, `httpRequestFactory()` and `httpStreamFactory()` to parameters that do not accept `null`, in every release from 1.0.0. Its `Testing\MockClient` calls `httpResponseFactory()` and `httpStreamFactory()`. Four scenarios hold that, and three of them share `apps/tempest.php`: the driver holds objects of the discovered classes, five requests with and without a body go through Tempest's client, and the mock client builds a response.
+    - `tempest` sets `suite` to the two registries Tempest requires, so `psr-discovery/all` is not installed and the other six methods (cache, clock, container, event dispatcher, log, simple cache) are expected to throw `SupportPackageNotFoundException`. It installs the newest and the first release of each major.
+    - `tempest-http-client` installs the component without the framework. The component requires no PSR-18 client, so on its own `Discover::httpClient()` returns `null` and Tempest fails with a `TypeError`. The cells add `symfony/http-client`, so Tempest's driver also runs on a client that is not Guzzle and on the Diactoros factories `tempest/http` brings.
+    - `tempest-all` installs the framework next to the whole suite. `tempest/framework` replaces the components, so each plural method lists both names, and the clock is built by the candidate of `tempest/clock`, which matches first.
+    - `tempest-components` installs `tempest/clock`, `tempest/log` and `tempest/container` on their own, at both ends of the ranges the registries accept. Tempest needs PHP 8.4, so no registry can require it for development, and these cells and `tempest-all` are the only place the builder of `tempest/clock` runs against the real classes.
+    - `discovery`, `http-client-implementations` and `http-factory-implementations` run these four scenarios as a `Tempest` job that their `Required` check waits for. A change there that alters on purpose what these cells expect turns that job red, and the scenario can only follow once the change is released: such a change is merged past the check, deliberately.
 - `priority` skips the use check for `cache/void-adapter`, which stores nothing by design. The skip is by package, so it covers the PSR-6 and the PSR-16 build of it.
 - `mocks` skips the use check of the mock client, which answers from a queue and sends nothing. It installs Guzzle 7 or 8, whichever resolves: release 1.1 of the psr-mock packages accepts the `psr/http-message` 2 that the `guzzlehttp/psr7` 3 of Guzzle 8 requires.
 - `symfony-http-client` must not gain `nyholm/psr7` or `php-http/discovery`. With either installed Symfony's client finds factories by itself, and the cell stops showing that the builder passed it the discovered ones.
@@ -90,7 +95,8 @@ When adding a scenario: write `require`, run it with `--record` on the lowest an
 - `.github/workflows/outdated.yml` runs `bin/integrate outdated` weekly and on manual dispatch. A failure there means a registry range or a scenario has to follow a release.
 - `.github/workflows/ci.yml` runs on pull requests and pushes to `main`: it calls `integration.yml`, runs `bin/canary` against a checkout of `http-client-implementations`, runs php-cs-fixer on PHP 8.2, `composer validate --strict` and `composer-normalize --dry-run`, and ends with the `Required` job the other repositories of the suite also have.
 - Called with `repository` and `ref`, `integration.yml` checks out this repository's `main`, checks out that commit into `override/` and runs with `--override=override`. That is how a suite repository tests a pull request before release. The README has the caller job.
-- Adding a PHP version means adding it to the matrix in `integration.yml`. The scenarios follow by themselves unless one has to be capped.
+- `integration.yml` takes `scenarios` and `php`, a JSON list of PHP versions, to run a part of the matrix. The `Tempest` job of three suite repositories passes `tempest*` and PHP 8.4 to 8.6: no Tempest cell runs on 8.2 or 8.3, and a run in which nothing ran exits 1.
+- Adding a PHP version means adding it to the default of the matrix in `integration.yml` and to the `php` list of the `Tempest` jobs. The scenarios follow by themselves unless one has to be capped.
 
 ## Conventions
 
