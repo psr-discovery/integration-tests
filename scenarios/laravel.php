@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'description' => 'Laravel, with the HTTP client its application skeleton asks for.',
+    'description' => 'Laravel: what an application built on the framework gets from every method.',
     'expect' => [
         'clock' => 'Carbon\FactoryImmutable',
         'container' => 'Illuminate\Container\Container',
@@ -21,35 +21,6 @@ return [
         'simpleCaches' => ['laravel/framework', 'illuminate/cache'],
     ],
     'versions' => [
-        '7' => [
-            'require' => [
-                'laravel/framework' => '^7.0',
-                'guzzlehttp/guzzle' => '^7.0',
-            ],
-            'listed' => ['clocks' => ['nesbot/carbon']],
-        ],
-        '8' => [
-            'require' => [
-                'laravel/framework' => '^8.0',
-                'guzzlehttp/guzzle' => '^7.0',
-            ],
-            'listed' => ['clocks' => ['nesbot/carbon']],
-        ],
-        '9' => [
-            'require' => [
-                'laravel/framework' => '^9.0',
-                'guzzlehttp/guzzle' => '^7.0',
-            ],
-            'listed' => ['clocks' => ['nesbot/carbon']],
-        ],
-        '10' => [
-            'require' => [
-                'laravel/framework' => '^10.0',
-                'guzzlehttp/guzzle' => '^7.0',
-            ],
-            'listed' => ['clocks' => ['nesbot/carbon']],
-        ],
-        '11' => ['require' => ['laravel/framework' => '^11.0']],
         '12' => ['require' => ['laravel/framework' => '^12.0']],
         '13' => [
             'php' => ['8.3', null],

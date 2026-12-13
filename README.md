@@ -54,7 +54,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | Scenario        | Versions           | What it installs                                                                                                   |
 | --------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------ |
 | `bare`          |                    | The suite and nothing else. Every method returns `null` and none throws.                                           |
-| `laravel`       | 7 to 13            | `laravel/framework`, with Guzzle where the application skeleton of that version required it.                       |
+| `laravel`       | 12, 13             | `laravel/framework`. Releases 7 to 11 are end-of-life and no longer covered.                                       |
 | `symfony`       | 3 to 8             | `symfony/symfony` and `nyholm/psr7`.                                                                               |
 | `cakephp`       | 4, 5               | `cakephp/cakephp`.                                                                                                 |
 | `typo3`         | 11 to 14           | `typo3/cms-core`.                                                                                                  |
@@ -72,7 +72,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `tempest-all`   | 1, 2, 3            | `tempest/framework` next to the whole suite: what a Tempest application gets from every method. |
 | `tempest-components` |               | `tempest/clock`, `tempest/log` and `tempest/container` without the framework, at the ends of the ranges the registries accept. |
 | `auth0-php`     | 8, 9               | `auth0/auth0-php`, configured without an HTTP client or factories, and sending a request through the SDK: 8 on the Symfony HTTP client and `nyholm/psr7`, 9 on Guzzle. |
-| `auth0-laravel` | Laravel 11, 12, 13 | `auth0/login` in a Laravel application. Boots it and handles a request that uses the Auth0 guard.                  |
+| `auth0-laravel` | Laravel 12, 13     | `auth0/login` in a Laravel application. Boots it and handles a request that uses the Auth0 guard.                  |
 | `guzzle6`       |                    | Guzzle 6 behind `php-http/guzzle6-adapter`, with the factories of `http-interop/http-factory-guzzle`.              |
 | `symfony-http-client` |              | `symfony/http-client` with `guzzlehttp/psr7` as the only PSR-17 library, so the client works only with the factories discovery hands it. |
 | `mocks`         |                    | `psr-mock/http` next to Guzzle. The mock client and factories come first wherever they offer an implementation.    |

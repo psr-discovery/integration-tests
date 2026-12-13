@@ -24,7 +24,6 @@ return [
         'simpleCaches' => ['laravel/framework', 'illuminate/cache'],
     ],
     'versions' => [
-        '11' => ['require' => ['laravel/framework' => '^11.0']],
         '12' => ['require' => ['laravel/framework' => '^12.0']],
         '13' => [
             'php' => ['8.3', null],
