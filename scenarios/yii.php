@@ -13,7 +13,6 @@ return [
         'httpStreamFactory' => 'HttpSoft\Message\StreamFactory',
         'httpUploadedFileFactory' => 'HttpSoft\Message\UploadedFileFactory',
         'httpUriFactory' => 'HttpSoft\Message\UriFactory',
-        'log' => 'Yiisoft\Log\Logger',
     ],
     'listed' => [
         'containers' => ['yiisoft/di'],
