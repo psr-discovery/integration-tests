@@ -19,6 +19,7 @@ return [
         'httpClients' => ['cakephp/http'],
         'httpFactories' => ['laminas/laminas-diactoros'],
         'logs' => ['cakephp/log'],
+        'simpleCaches' => ['cakephp/cakephp', 'cakephp/cache'],
     ],
     'versions' => [
         '4' => [

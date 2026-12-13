@@ -27,6 +27,7 @@ final class Suite
         'httpUploadedFileFactory' => ['class' => 'PsrDiscovery\Implementations\Psr17\UploadedFileFactories', 'plural' => 'httpUploadedFileFactories', 'registry' => 'http-factory', 'interface' => 'Psr\Http\Message\UploadedFileFactoryInterface'],
         'httpUriFactory' => ['class' => 'PsrDiscovery\Implementations\Psr17\UriFactories', 'plural' => 'httpUriFactories', 'registry' => 'http-factory', 'interface' => 'Psr\Http\Message\UriFactoryInterface'],
         'log' => ['class' => 'PsrDiscovery\Implementations\Psr3\Logs', 'plural' => 'logs', 'registry' => 'log', 'interface' => 'Psr\Log\LoggerInterface'],
+        'simpleCache' => ['class' => 'PsrDiscovery\Implementations\Psr16\SimpleCaches', 'plural' => 'simpleCaches', 'registry' => 'simple-cache', 'interface' => 'Psr\SimpleCache\CacheInterface'],
     ];
 
     public const MINIMUM_PHP = '8.2';
@@ -42,9 +43,10 @@ final class Suite
         'psr-discovery/http-client-implementations',
         'psr-discovery/http-factory-implementations',
         'psr-discovery/log-implementations',
+        'psr-discovery/simple-cache-implementations',
     ];
 
-    public const REGISTRIES = ['cache', 'container', 'event-dispatcher', 'http-client', 'http-factory', 'log'];
+    public const REGISTRIES = ['cache', 'container', 'event-dispatcher', 'http-client', 'http-factory', 'log', 'simple-cache'];
 
     public const UNSUPPORTED = '(support package not installed)';
 }

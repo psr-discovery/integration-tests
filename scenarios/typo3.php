@@ -18,6 +18,7 @@ return [
         'httpFactories' => ['guzzlehttp/psr7', 'typo3/cms-core'],
         'httpRequestFactories' => ['guzzlehttp/psr7'],
         'logs' => ['symfony/console'],
+        'simpleCaches' => ['symfony/cache'],
     ],
     'versions' => [
         '11' => [

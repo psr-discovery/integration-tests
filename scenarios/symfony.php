@@ -18,6 +18,7 @@ return [
         'httpClients' => ['symfony/http-client'],
         'httpFactories' => ['nyholm/psr7'],
         'logs' => ['symfony/http-kernel', 'symfony/console'],
+        'simpleCaches' => ['symfony/cache', 'symfony/symfony'],
     ],
     'versions' => [
         '3' => [

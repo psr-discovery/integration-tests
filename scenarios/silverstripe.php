@@ -18,6 +18,7 @@ return [
         'httpClients' => ['guzzlehttp/guzzle'],
         'httpFactories' => ['guzzlehttp/psr7'],
         'logs' => ['monolog/monolog'],
+        'simpleCaches' => ['symfony/cache'],
     ],
     'versions' => [
         '4' => [

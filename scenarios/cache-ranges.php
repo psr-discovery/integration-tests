@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 return [
-    'description' => 'The oldest releases the cache registry accepts, which its own test suite cannot install next to its other candidates.',
+    'description' => 'The oldest releases the cache registries accept, which their own test suites cannot install next to their other candidates.',
     'versions' => [
         'php-cache-1' => [
             'require' => [
@@ -11,8 +11,14 @@ return [
                 'cache/void-adapter' => '^1.0',
             ],
             'skip' => ['cache/void-adapter' => 'This cache stores nothing, by design.'],
-            'expect' => ['cache' => 'Cache\Adapter\PHPArray\ArrayCachePool'],
-            'listed' => ['caches' => ['cache/array-adapter', 'cache/void-adapter']],
+            'expect' => [
+                'cache' => 'Cache\Adapter\PHPArray\ArrayCachePool',
+                'simpleCache' => 'Cache\Adapter\PHPArray\ArrayCachePool',
+            ],
+            'listed' => [
+                'caches' => ['cache/array-adapter', 'cache/void-adapter'],
+                'simpleCaches' => ['cache/array-adapter', 'cache/void-adapter'],
+            ],
         ],
         'stash-0.16' => [
             'require' => ['tedivm/stash' => '^0.16'],

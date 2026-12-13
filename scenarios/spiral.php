@@ -20,6 +20,7 @@ return [
                 'eventDispatchers' => ['symfony/event-dispatcher'],
                 'httpFactories' => ['nyholm/psr7'],
                 'logs' => ['monolog/monolog', 'symfony/console'],
+                'simpleCaches' => ['spiral/cache'],
             ],
         ],
     ],

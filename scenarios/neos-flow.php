@@ -9,6 +9,7 @@ return [
         'caches' => ['neos/cache'],
         'httpFactories' => ['guzzlehttp/psr7', 'neos/http-factories'],
         'logs' => ['neos/flow-log', 'symfony/console'],
+        'simpleCaches' => ['neos/cache'],
     ],
     'versions' => [
         '7' => [

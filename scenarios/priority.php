@@ -31,6 +31,7 @@ return [
         'httpClient' => 'GuzzleHttp\Client',
         'httpFactories' => 'GuzzleHttp\Psr7\HttpFactory',
         'log' => 'ColinODell\PsrTestLogger\TestLogger',
+        'simpleCache' => 'Cache\Adapter\PHPArray\ArrayCachePool',
     ],
     'listed' => [
         'caches' => ['cache/array-adapter', 'cache/void-adapter', 'beste/in-memory-cache'],
@@ -39,5 +40,6 @@ return [
         'httpClients' => ['guzzlehttp/guzzle', 'symfony/http-client', 'kriswallsmith/buzz'],
         'httpFactories' => ['guzzlehttp/psr7', 'nyholm/psr7', 'laminas/laminas-diactoros', 'slim/psr7'],
         'logs' => ['colinodell/psr-testlogger', 'apix/log', 'monolog/monolog'],
+        'simpleCaches' => ['cache/array-adapter', 'cache/void-adapter'],
     ],
 ];

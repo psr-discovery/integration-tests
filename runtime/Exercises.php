@@ -30,6 +30,7 @@ final class Exercises
             'httpUploadedFileFactory' => self::upload($checks, $label . 'creates an uploaded file', $instance, $discovered),
             'httpUriFactory' => $checks->attempt($label . 'creates a URI', static fn (): bool | string => self::uri($instance)),
             'log' => $checks->attempt($label . 'writes a record', static fn (): bool => self::log($instance)),
+            'simpleCache' => $checks->attempt($label . 'keeps a value', static fn (): bool | string => self::simpleCache($instance)),
         };
     }
 
@@ -135,6 +136,15 @@ final class Exercises
         $found = [$request->getMethod(), (string) $request->getUri(), $request->getServerParams()['REMOTE_ADDR'] ?? null];
 
         return ['POST', 'https://example.test/path?query=1', '192.0.2.1'] === $found ? true : 'it created ' . json_encode($found);
+    }
+
+    private static function simpleCache(object $cache): bool | string
+    {
+        if (! $cache->set('psr_discovery_integration', 'value')) {
+            return 'set() returned false';
+        }
+
+        return $cache->has('psr_discovery_integration') && 'value' === $cache->get('psr_discovery_integration') ? true : 'the stored value did not come back';
     }
 
     private static function streams(object $factory): bool | string

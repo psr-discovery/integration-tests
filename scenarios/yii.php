@@ -19,6 +19,7 @@ return [
         'eventDispatchers' => ['yiisoft/event-dispatcher'],
         'httpFactories' => ['httpsoft/http-message'],
         'logs' => ['yiisoft/log', 'symfony/console'],
+        'simpleCaches' => ['yiisoft/cache'],
     ],
     'versions' => [
         '3' => [

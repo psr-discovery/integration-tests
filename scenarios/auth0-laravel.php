@@ -19,6 +19,7 @@ return [
         'httpClients' => ['guzzlehttp/guzzle'],
         'httpFactories' => ['guzzlehttp/psr7'],
         'logs' => ['monolog/monolog', 'symfony/http-kernel', 'symfony/console', 'illuminate/log'],
+        'simpleCaches' => ['laravel/framework', 'illuminate/cache'],
     ],
     'versions' => [
         '11' => ['require' => ['laravel/framework' => '^11.0']],
