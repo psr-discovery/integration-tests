@@ -67,7 +67,10 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `mezzio`        | 3                  | `mezzio/mezzio` with Diactoros and the Laminas service manager.                                                    |
 | `spiral`        | 3                  | `spiral/framework` and its Nyholm bridge.                                                                          |
 | `yii`           | 3                  | The packages the Yii 3 application template requires.                                                              |
-| `tempest`       | 1, 2, 3            | `tempest/framework`, which requires two of the registries itself. Boots Tempest and sends a request through its HTTP client. |
+| `tempest`       | 1, 2, 3, each at its newest and its first release | `tempest/framework`, which requires two of the registries itself. Boots Tempest, checks that its HTTP driver holds the discovered client and factories, sends requests through its HTTP client and builds a response with its mock client. |
+| `tempest-http-client` | 1, 2, 3      | `tempest/http-client` without the framework, on the Symfony HTTP client and the Diactoros factories, with the same checks. |
+| `tempest-all`   | 1, 2, 3            | `tempest/framework` next to the whole suite: what a Tempest application gets from every method. |
+| `tempest-components` |               | `tempest/clock`, `tempest/log` and `tempest/container` without the framework, at the ends of the ranges the registries accept. |
 | `auth0-php`     | 8, 9               | `auth0/auth0-php`, configured without an HTTP client or factories, and sending a request through the SDK: 8 on the Symfony HTTP client and `nyholm/psr7`, 9 on Guzzle. |
 | `auth0-laravel` | Laravel 11, 12, 13 | `auth0/login` in a Laravel application. Boots it and handles a request that uses the Auth0 guard.                  |
 | `guzzle6`       |                    | Guzzle 6 behind `php-http/guzzle6-adapter`, with the factories of `http-interop/http-factory-guzzle`.              |
