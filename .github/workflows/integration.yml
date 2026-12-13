@@ -17,6 +17,10 @@ on:
         description: "Scenarios to run, separated by spaces. Empty runs all of them."
         required: false
         default: ""
+      php:
+        description: "PHP versions to run on, as a JSON list such as [\"8.4\", \"8.5\"]. Empty runs all of them."
+        required: false
+        default: ""
   workflow_call:
     inputs:
       repository:
@@ -31,6 +35,11 @@ on:
         default: ""
       scenarios:
         description: "Scenarios to run, separated by spaces. Empty runs all of them."
+        type: string
+        required: false
+        default: ""
+      php:
+        description: "PHP versions to run on, as a JSON list such as [\"8.4\", \"8.5\"]. Empty runs all of them."
         type: string
         required: false
         default: ""
@@ -70,7 +79,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: ["8.2", "8.3", "8.4", "8.5", "8.6"]
+        php: ${{ fromJSON(inputs.php || '["8.2", "8.3", "8.4", "8.5", "8.6"]') }}
 
     steps:
       - if: ${{ endsWith(github.repository, '/integration-tests') }}

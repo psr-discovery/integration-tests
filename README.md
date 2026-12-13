@@ -167,6 +167,21 @@ The exit code is 1 when it reports something. `--local` and `--override` compare
       ref: ${{ github.event.pull_request.head.sha }}
 ```
 
+The workflow also takes `scenarios`, a list of scenarios or patterns, and `php`, a JSON list of PHP versions. `discovery`, `http-client-implementations` and `http-factory-implementations` are the three packages Tempest installs, and they use both inputs for a second job, which their `Required` check waits for:
+
+```yaml
+  tempest:
+    name: "Tempest"
+    uses: psr-discovery/integration-tests/.github/workflows/integration.yml@main
+    with:
+      repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+      ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      scenarios: "tempest*"
+      php: '["8.4", "8.5", "8.6"]'
+```
+
+`php` leaves out the versions no Tempest release installs on: a run in which nothing ran fails.
+
 A failed job uploads its report and the logs of every scenario as an artifact.
 
 `.github/workflows/outdated.yml` runs `bin/integrate outdated` every week.
