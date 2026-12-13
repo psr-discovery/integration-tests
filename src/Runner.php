@@ -35,7 +35,16 @@ final class Runner
     {
         $directory = $this->work . '/' . $cell->id;
 
-        if (0 !== (new Project($directory, $this->overrides))->install($cell)) {
+        $project = new Project($directory, $this->overrides);
+        $code = $project->install($cell);
+        $installs = 1;
+
+        if (0 !== $code && Process::TIMEOUT !== $code) {
+            $code = $project->install($cell, true);
+            $installs = 2;
+        }
+
+        if (0 !== $code) {
             return Result::broken($cell, 'install', Process::tail($directory . '/install.log'), microtime(true) - $started);
         }
 
@@ -75,6 +84,7 @@ final class Runner
             $data['checks'],
             $data['versions'],
             microtime(true) - $started,
+            $installs,
         );
     }
 }

@@ -11,6 +11,8 @@ use function is_resource;
 
 final class Process
 {
+    public const TIMEOUT = 124;
+
     public static function null(): string
     {
         return 'Windows' === PHP_OS_FAMILY ? 'NUL' : '/dev/null';
@@ -19,9 +21,11 @@ final class Process
     /**
      * @param list<string> $command
      */
-    public static function run(array $command, string $directory, string $log, int $timeout): int
+    public static function run(array $command, string $directory, string $log, int $timeout, bool $append = false): int
     {
-        file_put_contents($log, '');
+        if (! $append) {
+            file_put_contents($log, '');
+        }
 
         $process = proc_open($command, [['file', self::null(), 'r'], ['file', $log, 'a'], ['file', $log, 'a']], $pipes, $directory);
 
@@ -45,7 +49,7 @@ final class Process
                 proc_close($process);
                 file_put_contents($log, "\nStopped after {$timeout} seconds.\n", FILE_APPEND);
 
-                return 124;
+                return self::TIMEOUT;
             }
 
             usleep(50000);

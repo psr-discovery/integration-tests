@@ -32,6 +32,7 @@ final readonly class Result
         public array $checks,
         public array $versions,
         public float $seconds,
+        public int $installs = 1,
     ) {
     }
 
@@ -88,6 +89,7 @@ final readonly class Result
             'checks' => $this->checks,
             'versions' => $this->versions,
             'seconds' => round($this->seconds, 1),
+            'installs' => $this->installs,
             'failures' => $this->failures(),
         ];
     }
@@ -112,6 +114,7 @@ final readonly class Result
             $data['checks'],
             $data['versions'],
             (float) $data['seconds'],
+            (int) ($data['installs'] ?? 1),
         );
     }
 }

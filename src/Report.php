@@ -33,7 +33,7 @@ final class Report
                 $versions[] = $package . ' ' . $version;
             }
 
-            $lines[] = sprintf('| %s | %s | %s |', $result->cell->id, [] === $failures ? 'Passed' : '**Failed**', implode(', ', $versions));
+            $lines[] = sprintf('| %s | %s | %s |', $result->cell->id, [] === $failures ? ($result->installs > 1 ? 'Passed on the second install' : 'Passed') : '**Failed**', implode(', ', $versions));
 
             if ([] !== $failures) {
                 $details = [...$details, '', '#### ' . $result->cell->id, '', '```text', ...$failures, '```'];
@@ -63,6 +63,10 @@ final class Report
 
         foreach ($failures as $failure) {
             $line .= "\n      " . str_replace("\n", "\n      ", $failure);
+        }
+
+        if ($result->installs > 1 && Result::DONE === $result->stage) {
+            $line .= "\n      composer update succeeded on the second attempt";
         }
 
         foreach ($result->checks as $check) {

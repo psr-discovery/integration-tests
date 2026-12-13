@@ -17,7 +17,7 @@ final class Project
     ) {
     }
 
-    public function install(Cell $cell): int
+    public function install(Cell $cell, bool $again = false): int
     {
         if (! is_dir($this->directory)) {
             mkdir($this->directory, 0o777, true);
@@ -28,11 +28,16 @@ final class Project
             json_encode($this->manifest($cell), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n",
         );
 
+        if ($again) {
+            file_put_contents($this->directory . '/install.log', "\nThe first attempt failed. Second attempt:\n\n", FILE_APPEND);
+        }
+
         return Process::run(
             [...self::composer(), 'update', '--no-interaction', '--no-progress', '--no-plugins', '--no-scripts', '--no-audit', '--prefer-dist', ...$cell->composer],
             $this->directory,
             $this->directory . '/install.log',
             1800,
+            $again,
         );
     }
 
