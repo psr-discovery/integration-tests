@@ -73,7 +73,7 @@ Composer plugins and scripts are off during the install, so no code from an inst
 | `tempest-components` |               | `tempest/clock`, `tempest/log` and `tempest/container` without the framework, at the ends of the ranges the registries accept. |
 | `auth0-php`     | 8, 9               | `auth0/auth0-php`, configured without an HTTP client or factories, and sending a request through the SDK: 8 on the Symfony HTTP client and `nyholm/psr7`, 9 on Guzzle. |
 | `auth0-laravel` | Laravel 12, 13     | `auth0/login` in a Laravel application. Boots it and handles a request that uses the Auth0 guard.                  |
-| `guzzle6`       |                    | Guzzle 6 behind `php-http/guzzle6-adapter`, with the factories of `http-interop/http-factory-guzzle`.              |
+| `http-factory-guzzle` |              | The factories of `http-interop/http-factory-guzzle` on `guzzlehttp/psr7` 1, which has none of its own.             |
 | `symfony-http-client` |              | `symfony/http-client` with `guzzlehttp/psr7` as the only PSR-17 library, so the client works only with the factories discovery hands it. |
 | `mocks`         |                    | `psr-mock/http` next to Guzzle. The mock client and factories come first wherever they offer an implementation.    |
 | `priority`      |                    | Several implementations of every interface at once, to hold which of them wins.                                    |
