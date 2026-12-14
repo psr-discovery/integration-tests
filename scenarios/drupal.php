@@ -27,10 +27,12 @@ return [
         '11' => [
             'php' => ['8.3', null],
             'require' => ['drupal/core' => '^11.0'],
+            'listed' => ['logs' => ['symfony/http-kernel', 'symfony/console', 'drupal/core']],
         ],
         '12' => [
             'php' => ['8.5', null],
             'require' => ['drupal/core' => '^12.0'],
+            'listed' => ['logs' => ['symfony/http-kernel', 'symfony/console', 'drupal/core']],
         ],
     ],
 ];

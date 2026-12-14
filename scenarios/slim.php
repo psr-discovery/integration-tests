@@ -5,7 +5,10 @@ declare(strict_types=1);
 return [
     'description' => 'Slim, with the packages its application skeleton asks for.',
     'versions' => [
-        '3' => ['require' => ['slim/slim' => '^3.0']],
+        '3' => [
+            'require' => ['slim/slim' => '^3.0'],
+            'listed' => ['containers' => ['pimple/pimple']],
+        ],
         '4' => [
             'require' => [
                 'slim/slim' => '^4.0',

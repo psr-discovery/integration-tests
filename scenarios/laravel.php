@@ -17,6 +17,7 @@ return [
         'eventDispatchers' => ['symfony/event-dispatcher'],
         'httpClients' => ['guzzlehttp/guzzle'],
         'httpFactories' => ['guzzlehttp/psr7'],
+        'httpUriFactories' => ['guzzlehttp/psr7', 'league/uri'],
         'logs' => ['monolog/monolog', 'symfony/http-kernel', 'symfony/console', 'illuminate/log'],
         'simpleCaches' => ['laravel/framework', 'illuminate/cache'],
     ],

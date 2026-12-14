@@ -15,11 +15,11 @@ return [
         'caches' => ['symfony/cache'],
         'clocks' => ['symfony/clock'],
         'containers' => ['symfony/dependency-injection'],
-        'eventDispatchers' => ['symfony/event-dispatcher'],
+        'eventDispatchers' => ['symfony/event-dispatcher', 'typo3/cms-core'],
         'httpClients' => ['guzzlehttp/guzzle'],
         'httpFactories' => ['guzzlehttp/psr7', 'typo3/cms-core'],
         'httpRequestFactories' => ['guzzlehttp/psr7'],
-        'logs' => ['symfony/console'],
+        'logs' => ['symfony/console', 'typo3/cms-core'],
         'simpleCaches' => ['symfony/cache'],
     ],
     'versions' => [
