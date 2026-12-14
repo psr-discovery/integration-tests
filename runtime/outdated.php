@@ -11,6 +11,7 @@ use RuntimeException;
 use function array_key_exists;
 use function count;
 use function in_array;
+use function is_string;
 
 [, $project, $inputFile, $outputFile] = $argv;
 
@@ -19,8 +20,11 @@ require __DIR__ . '/../src/Suite.php';
 
 $input = json_decode((string) file_get_contents($inputFile), true, 16, JSON_THROW_ON_ERROR);
 $context = stream_context_create(['http' => ['header' => "User-Agent: integration-tests\r\n", 'timeout' => 30]]);
+$abandoned = [];
 $findings = [];
+$kept = [];
 $matched = [];
+$owners = [];
 $ranges = [];
 $releases = [];
 
@@ -36,7 +40,7 @@ foreach ($input['frameworks'] as $scenario => $packages) {
     }
 }
 
-$newest = static function (string $package) use ($context, &$releases): false | string | null {
+$newest = static function (string $package) use ($context, &$abandoned, &$releases): false | string | null {
     if (array_key_exists($package, $releases)) {
         return $releases[$package];
     }
@@ -56,9 +60,11 @@ $newest = static function (string $package) use ($context, &$releases): false | 
         throw new RuntimeException("Packagist did not answer for {$package}: " . (error_get_last()['message'] ?? 'no response'));
     }
 
+    $list = json_decode($body, true, 64, JSON_THROW_ON_ERROR)['packages'][$package] ?? [];
+    $abandoned[$package] = $list[0]['abandoned'] ?? false;
     $stable = [];
 
-    foreach (json_decode($body, true, 64, JSON_THROW_ON_ERROR)['packages'][$package] ?? [] as $release) {
+    foreach ($list as $release) {
         if ('stable' === VersionParser::parseStability($release['version'])) {
             $stable[] = $release['version'];
         }
@@ -92,6 +98,27 @@ foreach ($ranges as [$owner, $package, $constraints]) {
 
 foreach (array_diff($input['accepted'], $matched) as $entry) {
     $findings[] = "{$entry} is accepted as outside its range, and is inside it";
+}
+
+foreach ($ranges as [$owner, $package]) {
+    if (str_ends_with($owner, '()') && false !== ($abandoned[$package] ?? false)) {
+        $owners[$package][] = $owner;
+    }
+}
+
+foreach ($owners as $package => $methods) {
+    if (in_array($package, $input['abandoned'], true)) {
+        $kept[] = $package;
+
+        continue;
+    }
+
+    $replacement = is_string($abandoned[$package]) && '' !== $abandoned[$package] ? ' in favour of ' . $abandoned[$package] : '';
+    $findings[] = implode(', ', array_unique($methods)) . ": {$package} is abandoned on Packagist{$replacement}";
+}
+
+foreach (array_diff($input['abandoned'], $kept) as $package) {
+    $findings[] = "{$package} is accepted as an abandoned candidate, and is not one";
 }
 
 file_put_contents($outputFile, json_encode(['checked' => count($releases), 'findings' => $findings], JSON_THROW_ON_ERROR));

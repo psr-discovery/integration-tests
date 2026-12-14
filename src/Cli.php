@@ -165,7 +165,7 @@ final class Cli
             echo $finding . "\n";
         }
 
-        printf("%s%d packages checked, %d outside their ranges.\n", [] === $audit['findings'] ? '' : "\n", $audit['checked'], count($audit['findings']));
+        printf("%s%d packages checked, %d reported.\n", [] === $audit['findings'] ? '' : "\n", $audit['checked'], count($audit['findings']));
 
         return [] === $audit['findings'] ? 0 : 1;
     }

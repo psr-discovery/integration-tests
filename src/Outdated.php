@@ -10,6 +10,11 @@ use function is_array;
 
 final class Outdated
 {
+    private const ABANDONED = [
+        'laminas/laminas-log',
+        'php-http/guzzle6-adapter',
+    ];
+
     private const ACCEPTED = [
         'cache-ranges: cache/array-adapter',
         'cache-ranges: tedivm/stash',
@@ -45,6 +50,7 @@ final class Outdated
 
         file_put_contents($output, '');
         file_put_contents($input, json_encode([
+            'abandoned' => self::ABANDONED,
             'accepted' => self::ACCEPTED,
             'frameworks' => Scenarios::frameworks($this->root),
         ], JSON_THROW_ON_ERROR));

@@ -28,7 +28,7 @@ bin/integrate run laravel-12 symfony-7  # single versions
 bin/integrate run 'laravel-1*'          # a pattern
 bin/integrate run --jobs=4              # four at a time
 composer integrate                      # run --jobs=4
-bin/integrate outdated                  # releases the registries and the scenarios do not cover
+bin/integrate outdated                  # releases the registries and the scenarios do not cover, and abandoned candidates
 ```
 
 A run uses the PHP that started it, and reports a scenario whose range leaves that PHP out as not run. To cover another version, start the run with it: `mise exec php@8.4 -- bin/integrate run`.
@@ -144,9 +144,10 @@ A run tells you that what is covered still works. `bin/integrate outdated` tells
 
 -   a package whose newest release is outside the range the registry accepts;
 -   a package a registry lists that is not on Packagist;
+-   a package a registry lists that Packagist marks as abandoned;
 -   a framework whose newest release no version of its scenario installs.
 
-The exit code is 1 when it reports something. `--local` and `--override` compare the ranges of a checkout. A range that is narrow on purpose is named in `Outdated::ACCEPTED`, and an entry there that is no longer needed is reported too.
+The exit code is 1 when it reports something. `--local` and `--override` compare the ranges of a checkout. A range that is narrow on purpose is named in `Outdated::ACCEPTED`, and a candidate that stays listed although it is abandoned in `Outdated::ABANDONED`. An entry in either list that is no longer needed is reported too.
 
 ## Continuous integration
 
