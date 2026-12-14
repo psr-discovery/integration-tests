@@ -10,10 +10,7 @@ use function is_array;
 
 final class Outdated
 {
-    private const ABANDONED = [
-        'laminas/laminas-log',
-        'php-http/guzzle6-adapter',
-    ];
+    private const ABANDONED = [];
 
     private const ACCEPTED = [
         'cache-ranges: cache/array-adapter',
