@@ -9,16 +9,16 @@ fi
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
 registry="$1/src/Implementations/Psr18/Clients.php"
-expected='httpClient: expected Http\Adapter\Guzzle6\Client, found nothing'
+expected='httpClient: expected Symfony\Component\HttpClient\Psr18Client, found nothing'
 
-if ! grep -q "'php-http/guzzle6-adapter'" "$registry"; then
-    echo "$registry does not list php-http/guzzle6-adapter." >&2
+if ! grep -q "'symfony/http-client'" "$registry"; then
+    echo "$registry does not list symfony/http-client." >&2
     exit 2
 fi
 
-sed -i.orig "s#'php-http/guzzle6-adapter'#'php-http/guzzle6-adapter-removed'#" "$registry"
+sed -i.orig "s#'symfony/http-client'#'symfony/http-client-removed'#" "$registry"
 
-output="$(php "$root/bin/integrate" run guzzle6 --override="$1" --work-dir="$2" 2>&1)"
+output="$(php "$root/bin/integrate" run symfony-http-client --override="$1" --work-dir="$2" 2>&1)"
 code=$?
 
 mv "$registry.orig" "$registry"
